@@ -344,7 +344,7 @@
         <tr><td><span class="sev minor">Menores</span></td><td>${counts.minor}</td><td>Expresiones imprecisas o simplificaciones.</td></tr>
       </table>
       <p>Reproduce el vídeo: cuando llegue a una afirmación incorrecta, aquí aparecerá lo que se dice y la corrección.</p>
-      <p>Con «Pausar en cada error» activado, el vídeo se detiene al final de cada fragmento para leer la corrección.</p>
+      <p>Con «Pausar en cada error» activado, el vídeo se detiene al final de cada fragmento para leer la corrección con calma.</p>
       <div class="panel-actions"><button class="btn primary" type="button" data-action="first">${icon("play")} Empezar por el primer error</button></div>`;
     body.querySelector('[data-action="first"]').addEventListener("click", () => select(errors[0], { play: true }));
     return body;
@@ -361,9 +361,11 @@
     body.innerHTML = `
       <header class="sheet-head">
         <div>
-          <div class="kicker-line"><span class="sev-tag ${error.severity}">${SEVERITY_SHORT[error.severity]}</span>
-            <span class="label">de <span class="time-code">${formatTime(error.start)}</span> a <span class="time-code">${formatTime(error.end)}</span></span></div>
-          <h2 class="count">Error ${position + 1} <span>de ${errors.length}</span></h2>
+          <div class="sheet-meta">
+            <span class="sev-tag ${error.severity}">${SEVERITY_SHORT[error.severity]}</span>
+            <span class="label">de <span class="time-code">${formatTime(error.start)}</span> a <span class="time-code">${formatTime(error.end)}</span></span>
+          </div>
+          <h2 class="count">Error ${position + 1} <small>de ${errors.length}</small></h2>
         </div>
         <div class="nav">
           <button class="icon-btn" type="button" data-action="prev" aria-label="Error anterior" ${position === 0 ? "disabled" : ""}>${icon("prev")}</button>

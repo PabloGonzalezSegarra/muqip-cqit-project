@@ -42,7 +42,6 @@
             <span class="meta">
               <span class="label">${LANGUAGE_NAMES[video.language] || video.language}</span>
               <span class="label">${formatTime(video.duration)}</span>
-              <span class="label">${video.errors.length} errores:</span>
               <span class="sev core">${counts.core} graves</span><span class="sev inac">${counts.inac} inexactos</span><span class="sev minor">${counts.minor} menores</span>
             </span>
           </span>
