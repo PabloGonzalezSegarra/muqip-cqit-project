@@ -8,5 +8,5 @@
  */
 window.App = window.App || {};
 window.App.CONFIG = Object.freeze({
-  SITE_URL: "",
+  SITE_URL: "https://pablogonzalezsegarra.github.io/muqip-cqit-project/",
 });

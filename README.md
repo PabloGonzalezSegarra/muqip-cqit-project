@@ -6,7 +6,7 @@ gravedad, la afirmación tal como se dice, la corrección y las fuentes.
 
 ## Cómo verlo
 
-- **En línea:** <!-- SITE_URL --> (pendiente de publicar)
+- **En línea:** <https://pablogonzalezsegarra.github.io/muqip-cqit-project/>
 - **Desde el zip:** abre `index.html` con el navegador. La web funciona
   completa, pero YouTube no reproduce vídeos dentro de una página abierta como
   archivo local: en ese caso la web enlaza a la versión en línea y cada error
