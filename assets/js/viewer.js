@@ -300,7 +300,7 @@
     state.video.errors.forEach((error, i) => {
       const item = document.createElement("li");
       item.innerHTML = `<button class="index-item" type="button" data-number="${error.number}">
-          <span class="n">${String(i + 1).padStart(2, "0")}</span>
+          <span class="n">${i + 1}</span>
           <span class="time-code">${formatTime(error.start)}</span>
           <span class="sev ${error.severity}">${SEVERITY_SHORT[error.severity]}</span>
           <span class="claim-line"></span>
@@ -362,7 +362,7 @@
       <header class="sheet-head">
         <div>
           <div class="kicker-line"><span class="sev-tag ${error.severity}">${SEVERITY_SHORT[error.severity]}</span>
-            <span class="time-code">de ${formatTime(error.start)} a ${formatTime(error.end)}</span></div>
+            <span class="label">de <span class="time-code">${formatTime(error.start)}</span> a <span class="time-code">${formatTime(error.end)}</span></span></div>
           <h2 class="count">Error ${position + 1} <span>de ${errors.length}</span></h2>
         </div>
         <div class="nav">

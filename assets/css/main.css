@@ -222,7 +222,7 @@ li:last-child .video-row { border-bottom: 1px solid var(--rule); }
 /* ---------- error index ---------- */
 .index { margin-top: 32px; }
 .index-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 10px; border-bottom: 1.5px solid var(--rule-strong); }
-.index-head h2 { font: 700 20px var(--grotesk); font-stretch: 88%; }
+.index-head h2 { font: 700 20px var(--grotesk); font-stretch: 88%; white-space: nowrap; }
 .index ol { list-style: none; margin: 0; padding: 0; }
 .index li + li { border-top: 1px solid var(--rule); }
 .index-item {
