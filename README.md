@@ -42,3 +42,7 @@ disco, y se cargan en orden al final de `index.html`.
 python3 -m http.server          # http://localhost:8000, con reproductor de YouTube
 git push                        # GitHub Pages publica la rama main en un minuto
 ```
+
+GitHub Pages deja que los navegadores guarden los archivos 10 minutos. Al
+cambiar CSS, JS o datos, sube el número `?v=` de sus enlaces en `index.html`
+para que se descarguen de nuevo.

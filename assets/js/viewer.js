@@ -226,7 +226,7 @@
     state.lastPaused = target.number;
     state.readingPause = target.number;
     renderReadingNote();
-    const correction = el.panel.querySelector(".correction");
+    const correction = el.panel.querySelector(".fixed");
     if (correction) {
       correction.classList.remove("emphasis");
       void correction.offsetWidth;   // restart the animation
@@ -344,12 +344,12 @@
     const body = document.createElement("div");
     body.className = "panel-body panel-intro";
     body.innerHTML = `
-      <span class="label">Antes de empezar</span>
       <h2>${errors.length} errores marcados en este vídeo</h2>
       <div class="sev-bar" aria-hidden="true"><span class="core" style="width:${pct(counts.core)}"></span><span class="inac" style="width:${pct(counts.inac)}"></span><span class="minor" style="width:${pct(counts.minor)}"></span></div>
       <div class="sev-counts"><span class="sev core">${counts.core} graves</span><span class="sev inac">${counts.inac} inexactos</span><span class="sev minor">${counts.minor} menores</span></div>
-      <p style="margin-top:22px">Reproduce el vídeo: cuando llegue a una afirmación incorrecta, aquí verás lo que se dice y la explicación de qué falla.</p>
+      <p>Reproduce el vídeo: cada vez que llegue a una afirmación incorrecta, en esta hoja verás lo que se dice y la explicación de qué falla.</p>
       <p>Con «Pausar en cada error» activado, el vídeo se detiene al final de cada fragmento para que puedas leer la corrección con calma.</p>
+      <p class="hand red">¿Empezamos?</p>
       <div class="panel-actions"><button class="btn primary" type="button" data-action="first">${icon("play")} Empezar por el primer error</button></div>`;
     body.querySelector('[data-action="first"]').addEventListener("click", () => select(errors[0], { play: true }));
     return body;
@@ -364,27 +364,34 @@
     const body = document.createElement("article");
     body.className = "panel-body";
     body.innerHTML = `
-      <div class="panel-top">
-        <span class="count">Error ${position + 1} de ${errors.length}</span>
+      <header class="sheet-head">
+        <span class="count">Error ${position + 1} <small>de ${errors.length}</small></span>
         <div class="nav">
           <button class="icon-btn" type="button" data-action="prev" aria-label="Error anterior" ${position === 0 ? "disabled" : ""}>${icon("prev")}</button>
           <button class="icon-btn" type="button" data-action="next" aria-label="Error siguiente" ${next ? "" : "disabled"}>${icon("next")}</button>
         </div>
+      </header>
+      <div class="sheet-meta">
+        <span class="stamp ${error.severity}">${SEVERITY_SHORT[error.severity]}</span>
+        <span class="time-code">minuto ${formatTime(error.start)} – ${formatTime(error.end)}</span>
       </div>
       <div class="reading-slot"></div>
-      <div class="panel-meta"><span class="sev ${error.severity}">${SEVERITY_LABELS[error.severity]}</span>
-        <span class="time-code">${formatTime(error.start)} – ${formatTime(error.end)}</span></div>
-      <span class="label">Lo que se dice</span>
-      <p class="claim"><mark></mark></p>
-      <div class="correction"><div class="label">Lo que pasa en realidad</div><p></p></div>
-      ${error.sources.length ? `<details class="sources"><summary class="label">Fuentes (${error.sources.length})</summary>${sourcesListHtml(error.sources)}</details>` : ""}
+      <section class="said">
+        <p class="hand red">Lo que dice el vídeo:</p>
+        <p class="claim"><mark></mark></p>
+      </section>
+      <section class="fixed">
+        <p class="hand green">Lo que pasa en realidad:</p>
+        <p class="correction-text"></p>
+      </section>
+      ${error.sources.length ? `<details class="sources"><summary>Fuentes (${error.sources.length})</summary>${sourcesListHtml(error.sources)}</details>` : ""}
       <div class="panel-actions">
         <button class="btn" type="button" data-action="fragment">${icon("play")} Ver el fragmento</button>
         ${next ? `<button class="btn primary" type="button" data-action="next">Siguiente error →</button>`
           : nextVideo ? `<button class="btn primary" type="button" data-action="next-video">Siguiente vídeo →</button>` : ""}
       </div>`;
     body.querySelector(".claim mark").textContent = error.claim;
-    body.querySelector(".correction p").textContent = error.correction;
+    body.querySelector(".correction-text").textContent = error.correction;
 
     body.querySelectorAll('[data-action="prev"]').forEach((b) => b.addEventListener("click", () => step(-1)));
     body.querySelectorAll('[data-action="next"]').forEach((b) => b.addEventListener("click", () => step(1)));
@@ -404,8 +411,8 @@
     if (!paused) return;
     const note = document.createElement("div");
     note.className = "reading-note";
-    note.innerHTML = `<span>Vídeo en pausa para que leas la corrección.</span>
-      <button class="btn" type="button">${icon("play")} Continuar</button>`;
+    note.innerHTML = `<span>Vídeo en pausa: lee la corrección con calma.</span>
+      <button class="btn primary" type="button">${icon("play")} Continuar</button>`;
     note.querySelector("button").addEventListener("click", () => player.play());
     slot.appendChild(note);
   }
