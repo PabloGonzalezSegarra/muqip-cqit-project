@@ -52,11 +52,13 @@
   class YouTubePlayer {
     /**
      * @param {string} elementId  element that YouTube replaces with its iframe
-     * @param {{onTimeUpdate?: Function, onPlayingChange?: Function, onUnavailable?: Function}} handlers
+     * @param {{onTimeUpdate?: Function, onPlayingChange?: Function, onModeChange?: Function, onUnavailable?: Function}} handlers
      */
     constructor(elementId, handlers) {
+      this.elementId = elementId;
       this.handlers = handlers || {};
       this.player = null;
+      this.creating = false;
       this.ready = false;
       this.available = true;
       this.state = STATE.UNSTARTED;
@@ -65,12 +67,23 @@
       this.cursor = 0;         // position while nothing is loaded in the player
       this.pollTimer = null;
       this.isMuted = false;    // tracked here: YouTube's isMuted() lags behind mute()
+      this.requested = false;  // play was asked for the current video (it may be showing an ad)
+    }
 
+    /**
+     * Creates the YouTube player for the first video. It is created lazily, once
+     * the page shows the viewer, and with a video id: an embed created hidden or
+     * without a video is less reliable.
+     */
+    create() {
+      if (this.creating) return;
+      this.creating = true;
       loadApi()
         .then((YT) => {
-          this.player = new YT.Player(elementId, {
+          this.player = new YT.Player(this.elementId, {
             width: "100%",
             height: "100%",
+            videoId: this.videoId,
             playerVars: {
               controls: 0,          // the page draws its own controls
               disablekb: 1,         // and handles the keyboard itself
@@ -98,9 +111,11 @@
       this.videoId = videoId;
       this.durationHint = duration || 0;
       this.cursor = 0;
+      this.requested = false;
       this.state = STATE.UNSTARTED;
       this.stopPolling();
-      if (this.ready && this.available) this.player.cueVideoById(videoId);
+      if (!this.player) this.create();
+      else if (this.ready && this.available) this.player.cueVideoById(videoId);
       if (wasPlaying) this.emit("onPlayingChange", false);
       this.emit("onTimeUpdate");
     }
@@ -135,12 +150,14 @@
 
     play() {
       if (!this.ready || !this.available) return;
-      if (this.isStarted()) this.player.playVideo();
+      // Once requested, never reload: YouTube may be showing an ad before the video.
+      if (this.requested || this.isStarted()) this.player.playVideo();
       else this.player.loadVideoById({ videoId: this.videoId, startSeconds: this.cursor });
+      this.requested = true;
     }
 
     pause() {
-      if (this.isStarted()) this.player.pauseVideo();
+      if (this.requested || this.isStarted()) this.player.pauseVideo();
     }
 
     toggle() {
@@ -152,7 +169,7 @@
       const max = this.duration || Infinity;
       const target = Math.min(max, Math.max(0, seconds));
       this.cursor = target;
-      if (this.isStarted()) this.player.seekTo(target, true);
+      if (this.isStarted() || this.requested) this.player.seekTo(target, true);
       this.emit("onTimeUpdate");
     }
 
@@ -178,7 +195,9 @@
 
     handleReady() {
       this.ready = true;
-      if (this.videoId && this.available) this.player.cueVideoById(this.videoId);
+      // The video may have changed while the player was being created.
+      const data = this.player.getVideoData ? this.player.getVideoData() : null;
+      if (this.videoId && this.available && (!data || data.video_id !== this.videoId)) this.player.cueVideoById(this.videoId);
     }
 
     handleState(state) {

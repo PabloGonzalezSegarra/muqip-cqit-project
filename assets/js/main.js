@@ -35,7 +35,8 @@
     videos.forEach((video, index) => {
       const counts = countBySeverity(video.errors);
       const item = document.createElement("li");
-      item.innerHTML = `<button class="video-row" type="button">
+      item.className = "video-row";
+      item.innerHTML = `
           <span class="thumb" style="background-image:url('assets/img/${video.youtubeId}.jpg')"></span>
           <span>
             <span class="row-title"></span>
@@ -45,13 +46,12 @@
               <span class="sev core">${counts.core} graves</span><span class="sev inac">${counts.inac} inexactos</span><span class="sev minor">${counts.minor} menores</span>
             </span>
           </span>
-          <span class="go">Abrir</span>
-        </button>`;
+          <span class="step label">Vídeo ${index + 1}</span>`;
       item.querySelector(".row-title").textContent = video.title;
-      item.firstElementChild.addEventListener("click", () => showViewer(index));
       list.appendChild(item);
     });
-    byId("landingHelp").addEventListener("click", () => showViewer(0, undefined, { tour: true }));
+    // The tour runs from start to finish: first video, with the tutorial.
+    byId("startBtn").addEventListener("click", () => showViewer(0, undefined, { tour: true }));
   }
 
   /** "#<youtubeId>" or "#<youtubeId>/<errorNumber>" -> { index, errorNumber } or null. */

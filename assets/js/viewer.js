@@ -20,7 +20,8 @@
 
   const PREROLL_SECONDS = 2;        // fragments start a little before the claim
   const KEY_SEEK_SECONDS = 5;
-  const SEEK_AWAY_MARGIN = 2;       // leaving an interval by this much cancels its guided pause
+  const SEEK_AWAY_MARGIN = 2;
+  const LOADING_NOTICE_MS = 1500;   // how long YouTube may load silently before we say so       // leaving an interval by this much cancels its guided pause
   const LANE = { height: 10, stackedHeight: 7, gap: 2, top: 6 };
 
   const state = {
@@ -46,7 +47,7 @@
     if (options && options.onHome) onHome = options.onHome;
     el = {
       tabs: byId("tabs"), title: byId("videoTitle"), meta: byId("videoMeta"),
-      player: byId("player"), shield: byId("shield"), chip: byId("readingChip"), poster: byId("posterCover"),
+      player: byId("player"), shield: byId("shield"), chip: byId("readingChip"), loadingChip: byId("loadingChip"), poster: byId("posterCover"),
       fallback: byId("fallback"), fallbackText: byId("fallbackText"),
       onlineLink: byId("onlineLink"), youtubeLink: byId("youtubeLink"),
       timeline: byId("timeline"), rail: byId("rail"), loaded: byId("loaded"), progress: byId("progress"),
@@ -58,7 +59,7 @@
     player = new App.YouTubePlayer("ytPlayer", {
       onTimeUpdate: update,
       onPlayingChange: handlePlayingChange,
-      onModeChange: (passthrough) => el.player.classList.toggle("passthrough", passthrough),
+      onModeChange: handleModeChange,
       onUnavailable: showFallback,
     });
 
@@ -97,6 +98,7 @@
       el.title.textContent = video.title;
       const counts = countBySeverity(video.errors);
       el.meta.innerHTML =
+        `<span class="label">Vídeo ${index + 1} de ${state.videos.length}</span>` +
         `<span class="label">${LANGUAGE_NAMES[video.language] || video.language}</span>` +
         `<span class="label">${formatTime(video.duration)}</span>` +
         `<span class="sev core">${counts.core} graves</span><span class="sev inac">${counts.inac} inexactos</span><span class="sev minor">${counts.minor} menores</span>`;
@@ -173,6 +175,18 @@
 
   function openOnYouTube(seconds) {
     window.open(youtubeUrl(state.video.youtubeId, seconds), "_blank", "noopener");
+  }
+
+  /**
+   * YouTube is showing its own content (loading, or an ad before the video):
+   * let clicks reach its player and, if it lasts, say what is going on.
+   */
+  let loadingTimer = null;
+  function handleModeChange(passthrough) {
+    el.player.classList.toggle("passthrough", passthrough);
+    clearTimeout(loadingTimer);
+    el.loadingChip.hidden = true;
+    if (passthrough) loadingTimer = setTimeout(() => { el.loadingChip.hidden = !player.passthrough; }, LOADING_NOTICE_MS);
   }
 
   function handlePlayingChange(playing) {
