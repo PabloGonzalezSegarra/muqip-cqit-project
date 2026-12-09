@@ -409,7 +409,7 @@
       <div class="panel-actions">
         <button class="btn" type="button" data-action="fragment">${icon("play")} Ver el fragmento</button>
         ${next ? `<button class="btn primary" type="button" data-action="next">Siguiente error</button>`
-          : nextVideo ? `<button class="btn primary" type="button" data-action="next-video">Siguiente vídeo</button>` : ""}
+          : nextVideo ? `<button class="btn primary advance" type="button" data-action="next-video">Siguiente vídeo</button>` : ""}
       </div>`;
     body.querySelector(".claim").textContent = error.claim;
     body.querySelector(".correction-text").textContent = error.correction;

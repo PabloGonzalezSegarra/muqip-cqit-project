@@ -286,6 +286,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sources a:hover { text-decoration-color: var(--ink); }
 
 .panel-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+/* buttons that move the route forward ("Empezar", "Siguiente vídeo"): they stand out and beat gently */
+.btn.advance { background: var(--fix); border-color: var(--fix); color: #fff; animation: heartbeat 1.8s ease-in-out infinite; }
+.btn.advance:hover { background: #22483c; border-color: #22483c; animation-play-state: paused; }
 
 /* guided pause: a quiet bar above the claim */
 .reading-note {
@@ -334,6 +337,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tour-nav .skip { margin-right: auto; font-size: 14px; color: var(--ink-3); }
 
 /* ---------- motion ---------- */
+@keyframes heartbeat { 0%, 40%, 100% { transform: scale(1); } 10% { transform: scale(1.07); } 20% { transform: scale(1); } 30% { transform: scale(1.05); } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes emphasis { 0% { background: rgba(44, 90, 75, 0.16); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) {
