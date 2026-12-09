@@ -15,6 +15,9 @@
     minor: "Menor",
   });
 
+  /** Short labels for tight spaces (error index). */
+  const SEVERITY_SHORT = Object.freeze({ core: "Grave", inac: "Inexacto", minor: "Menor" });
+
   const HTML_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
   /** Shorthand for document.getElementById that fails loudly on typos. */
@@ -82,13 +85,10 @@
   const ICON_PATHS = Object.freeze({
     play: "M6 4l15 8-15 8z",
     pause: "M6 4h4v16H6zm8 0h4v16h-4z",
-    film: "M4 4h16v16H4zm2 2v2h2V6zm0 4v4h12v-4zm0 6v2h2v-2zm10-10v2h2V6zm0 10v2h2v-2z",
-    bar: "M2 15h20v3H2zM3 8h5v4H3zm7 0h3v4h-3zm6 0h5v4h-5z",
-    bell: "M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11a6 6 0 0 0-5-5.9V4h-2v1.1A6 6 0 0 0 6 11v5l-2 2v1h16v-1z",
-    list: "M3 5h18v3H3zm0 5.5h18v3H3zM3 16h18v3H3z",
-    check: "M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z",
-    key: "M2 6h20v12H2zm2 2v2h2V8zm3 0v2h2V8zm3 0v2h2V8zm3 0v2h2V8zm3 0v2h2V8zM4 11v2h2v-2zm3 0v2h2v-2zm3 0v2h2v-2zm3 0v2h2v-2zm3 0v2h2v-2zM6 14v2h12v-2z",
-    cursor: "M5 3l14 8-6 1.5L16 20l-2.6 1-3-7.4L5 17z",
+    prev: "M6 5h2v14H6zm3.5 7L19 5v14z",
+    next: "M16 5h2v14h-2zM5 5l9.5 7L5 19z",
+    volume: "M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z",
+    muted: "M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z",
   });
 
   function icon(name, className) {
@@ -97,7 +97,7 @@
   }
 
   App.utils = Object.freeze({
-    SEVERITY_LABELS, byId, formatTime, youtubeUrl,
+    SEVERITY_LABELS, SEVERITY_SHORT, byId, formatTime, youtubeUrl,
     sourcesListHtml, countBySeverity, ICON_PATHS, icon,
   });
 })(window.App = window.App || {});

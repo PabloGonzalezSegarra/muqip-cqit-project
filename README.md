@@ -28,8 +28,8 @@ assets/
     utils.js            utilidades comunes
     youtube-player.js   envoltorio de la API del reproductor de YouTube
     viewer.js           selector, reproductor, línea de tiempo y lista de errores
-    intro.js            portada y tutorial
-    main.js             arranque
+    tour.js             tutorial (saltable y repetible)
+    main.js             arranque, portada y navegación
 ```
 
 Sin dependencias ni paso de compilación: son archivos estáticos. Los scripts

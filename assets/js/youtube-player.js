@@ -1,7 +1,7 @@
 /**
  * Thin wrapper around the YouTube IFrame Player API.
  *
- * It exposes what the page needs (play, pause, seek, volume, current time)
+ * It exposes what the page needs (play, pause, seek, mute, current time)
  * and turns YouTube's callbacks into three handlers:
  *   onTimeUpdate()            while playing (polled) and after every seek
  *   onPlayingChange(playing)  playback started or stopped
@@ -62,6 +62,7 @@
       this.durationHint = 0;   // known length, used until YouTube reports its own
       this.cursor = 0;         // position while nothing is loaded in the player
       this.pollTimer = null;
+      this.isMuted = false;    // tracked here: YouTube's isMuted() lags behind mute()
 
       loadApi()
         .then((YT) => {
@@ -143,16 +144,16 @@
       this.emit("onTimeUpdate");
     }
 
-    /** @param {number} level volume from 0 to 1 */
-    setVolume(level) {
-      if (!this.ready || !this.available) return;
-      this.player.setVolume(Math.round(level * 100));
-      this.player.unMute();
+    get muted() {
+      return this.isMuted;
     }
 
+    /** Toggles the sound and returns the new muted state. */
     toggleMute() {
-      if (!this.ready || !this.available) return;
-      if (this.player.isMuted()) this.player.unMute(); else this.player.mute();
+      if (!this.ready || !this.available) return this.isMuted;
+      this.isMuted = !this.isMuted;
+      if (this.isMuted) this.player.mute(); else this.player.unMute();
+      return this.isMuted;
     }
 
     // ---------- internals ----------

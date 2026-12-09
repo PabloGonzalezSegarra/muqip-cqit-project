@@ -1,75 +1,74 @@
 /**
- * Main view: video selector, player, timeline with the error intervals and
- * the list of errors with their corrections.
+ * Viewer: video tabs, player and controls, timeline marks, error index and
+ * the side panel with the claim and its correction.
  *
- * Behaviour:
- *  - Each error is an interval on the timeline, coloured by severity.
- *    Overlapping intervals are stacked in separate lanes.
- *  - While the video plays, entering an interval selects that error, shows
- *    a live alert on the player and opens its card.
- *  - The list shows every error ("Todos") or only the selected one
- *    ("Seleccionado").
- *  - If YouTube cannot play the video inside the page, everything else keeps
- *    working and "play" opens the video on YouTube at the right second.
+ * Flow:
+ *  - With no error selected, the panel introduces the video.
+ *  - Selecting an error (index, timeline mark, arrows, N/P keys) shows its
+ *    claim and correction in the panel and moves the video to just before it.
+ *  - While the video plays, entering an error interval selects it.
+ *  - Guided mode ("Pausar en cada error"): when playback reaches the end of an
+ *    error, the video pauses so the correction can be read; "Continuar"
+ *    resumes and "Siguiente error" plays the next fragment.
+ *  - If YouTube cannot play inside the page, every play action opens the
+ *    video on YouTube at the right second instead.
  */
 (function (App) {
   "use strict";
 
-  const { byId, formatTime, SEVERITY_LABELS, countBySeverity, sourcesListHtml, youtubeUrl, ICON_PATHS } = App.utils;
+  const { byId, formatTime, SEVERITY_LABELS, SEVERITY_SHORT, countBySeverity, sourcesListHtml, youtubeUrl, icon, ICON_PATHS } = App.utils;
 
-  const KEY_SEEK_SECONDS = 5;       // arrow keys
-  const BUTTON_SEEK_SECONDS = 10;   // back / forward buttons
-  const NEXT_ERROR_MARGIN = 0.5;    // "N" skips errors starting this close to the current time
-  const LANE_HEIGHT = { single: 12, stacked: 8 };
-  const LANE_GAP = 2;
+  const PREROLL_SECONDS = 2;        // fragments start a little before the claim
+  const KEY_SEEK_SECONDS = 5;
+  const SEEK_AWAY_MARGIN = 2;       // leaving an interval by this much cancels its guided pause
+  const LANE = { height: 10, stackedHeight: 7, gap: 2, top: 6 };
 
   const state = {
     videos: [],
-    video: null,      // current video
-    selected: null,   // selected error
-    lastAuto: null,   // number of the error last selected by playback
-    mode: "all",      // "all" | "sel"
+    index: -1,           // index of the current video
+    video: null,
+    current: null,       // selected error
+    lastActive: null,    // number of the error under the playhead in the last update
+    guided: true,
+    pauseTarget: null,   // error whose end will pause playback (guided mode)
+    lastPaused: null,    // number of the error that already paused, so it doesn't pause twice
+    readingPause: null,  // number of the error the video is paused for
   };
 
   let player = null;
-  let el = null;      // cached DOM elements
+  let el = null;
+  let onHome = () => {};
 
   // ---------- setup ----------
 
-  function init(videos) {
+  function init(videos, options) {
     state.videos = videos;
+    if (options && options.onHome) onHome = options.onHome;
     el = {
-      selector: byId("selector"), title: byId("title"), sub: byId("sub"),
-      player: byId("player"), shield: byId("shield"), alert: byId("alert"),
-      fallback: byId("fallback"), fallbackText: byId("fallbackText"), fallbackLink: byId("fallbackLink"),
-      onlineLink: byId("onlineLink"),
-      trackWrap: byId("trackWrap"), track: byId("track"), played: byId("played"), buffered: byId("buffered"),
-      segments: byId("segs"), tip: byId("tip"), time: byId("time"),
-      playButton: byId("playBtn"), playIcon: byId("playIcon"),
-      mode: byId("mode"), list: byId("list"),
+      tabs: byId("tabs"), title: byId("videoTitle"), meta: byId("videoMeta"),
+      player: byId("player"), shield: byId("shield"), chip: byId("readingChip"), poster: byId("posterCover"),
+      fallback: byId("fallback"), fallbackText: byId("fallbackText"),
+      onlineLink: byId("onlineLink"), youtubeLink: byId("youtubeLink"),
+      timeline: byId("timeline"), rail: byId("rail"), loaded: byId("loaded"), progress: byId("progress"),
+      marks: byId("marks"), tip: byId("tip"), clock: byId("clock"),
+      playIcon: byId("playIcon"), muteIcon: byId("muteIcon"),
+      index: byId("errorIndex"), panel: byId("panel"), guided: byId("guided"),
     };
 
     player = new App.YouTubePlayer("ytPlayer", {
       onTimeUpdate: update,
-      onPlayingChange: (playing) => {
-        el.player.classList.toggle("playing", playing);
-        el.playIcon.innerHTML = `<path d="${playing ? ICON_PATHS.pause : ICON_PATHS.play}"/>`;
-      },
+      onPlayingChange: handlePlayingChange,
       onUnavailable: showFallback,
     });
 
-    buildSelector();
-    bindTimeline();
+    buildTabs();
     bindControls();
+    bindTimeline();
     bindKeyboard();
-    el.mode.addEventListener("click", (event) => {
-      const mode = event.target.dataset.mode;
-      if (mode) { state.mode = mode; renderList(); }
-    });
   }
 
-  function buildSelector() {
-    state.videos.forEach((video, index) => {
+  function buildTabs() {
+    state.videos.forEach((video, i) => {
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = video.shortTitle;
@@ -77,53 +76,351 @@
       lang.className = "lang";
       lang.textContent = video.language;
       button.appendChild(lang);
-      button.addEventListener("click", () => loadVideo(index));
-      el.selector.appendChild(button);
+      button.addEventListener("click", () => openVideo(i));
+      el.tabs.appendChild(button);
     });
   }
 
-  /** Shows the video at `index` and resets the selection. */
-  function loadVideo(index) {
+  // ---------- opening a video ----------
+
+  /**
+   * Shows the video at `index`. If `errorNumber` matches one of its errors,
+   * that error is selected.
+   */
+  function openVideo(index, errorNumber) {
     const video = state.videos[index];
+    if (!video) return;
+    const sameVideo = index === state.index;
+    state.index = index;
     state.video = video;
-    state.selected = null;
-    state.lastAuto = null;
 
-    [...el.selector.children].forEach((button, i) => button.classList.toggle("active", i === index));
-    el.title.textContent = video.title;
-    const counts = countBySeverity(video.errors);
-    el.sub.innerHTML = `<b>${video.errors.length} errores</b> · <span class="core">${counts.core} graves</span>` +
-      ` · <span class="inac">${counts.inac} inexactos</span> · <span class="minor">${counts.minor} menores</span>`;
-    history.replaceState(null, "", `#${video.youtubeId}`);
-    if (!el.onlineLink.hidden) el.onlineLink.href = App.CONFIG.SITE_URL + location.hash;
+    if (!sameVideo) {
+      Object.assign(state, { current: null, lastActive: null, pauseTarget: null, lastPaused: null, readingPause: null });
+      [...el.tabs.children].forEach((button, i) => button.setAttribute("aria-current", String(i === index)));
+      el.title.textContent = video.title;
+      const counts = countBySeverity(video.errors);
+      el.meta.innerHTML =
+        `<span class="label">${video.language} · ${formatTime(video.duration)} · ${video.errors.length} errores</span>` +
+        `<span class="sev core">${counts.core}</span><span class="sev inac">${counts.inac}</span><span class="sev minor">${counts.minor}</span>`;
+      player.load(video.youtubeId, video.duration);
+      el.player.classList.remove("started");
+      el.poster.style.backgroundImage = `url("assets/img/${video.youtubeId}.jpg")`;
+      buildMarks();
+      buildIndex();
+    }
 
-    player.load(video.youtubeId, video.duration);
-    updateFallbackLink();
-    drawSegments();
-    renderList();
+    const error = video.errors.find((e) => e.number === errorNumber);
+    if (error) select(error, { seek: true });
+    else if (!sameVideo) { renderPanel(); syncHash(); }
     update();
   }
 
-  // ---------- playback helpers ----------
+  // ---------- selection and navigation ----------
 
-  /** Plays from `seconds`, or opens YouTube there if it cannot play here. */
-  function playFrom(seconds) {
-    if (!player.available) { openOnYouTube(seconds); return; }
-    player.seek(seconds);
+  /**
+   * Selects an error.
+   * @param {object} error
+   * @param {{seek?: boolean, play?: boolean}} [options]
+   *   seek: move the video to just before the error; play: and play it.
+   */
+  function select(error, options) {
+    const opts = options || {};
+    const changed = state.current !== error;
+    state.current = error;
+    if (state.readingPause !== error.number) state.readingPause = null;
+    if (opts.play) playFragment(error);
+    else if (opts.seek) player.seek(error.start - PREROLL_SECONDS);
+    if (changed) renderPanel(); else renderReadingNote();
+    markCurrent();
+    syncHash();
+  }
+
+  /** Plays an error's fragment from a little before it starts. */
+  function playFragment(error) {
+    if (!player.available) { openOnYouTube(error.start - PREROLL_SECONDS); return; }
+    state.lastPaused = null;
+    state.pauseTarget = null;
+    player.seek(error.start - PREROLL_SECONDS);
     player.play();
   }
 
+  /** The error after (direction 1) or before (-1) the current one, or the playhead. */
+  function neighbour(direction) {
+    const errors = state.video.errors;
+    if (state.current) return errors[errors.indexOf(state.current) + direction] || null;
+    const time = player.currentTime;
+    return direction > 0
+      ? errors.find((e) => e.start > time + 0.5) || null
+      : [...errors].reverse().find((e) => e.start < time - 0.5) || null;
+  }
+
+  /** Goes to the next / previous error, keeping the video playing if it was. */
+  function step(direction) {
+    const target = neighbour(direction);
+    if (!target) return;
+    const keepPlaying = player.playing || state.readingPause !== null;
+    select(target, { seek: true, play: keepPlaying });
+  }
+
+  // ---------- playback ----------
+
   function togglePlayback() {
-    if (player.available) player.toggle();
-    else openOnYouTube(player.currentTime);
+    if (!player.available) { openOnYouTube(player.currentTime); return; }
+    player.toggle();
+  }
+
+  function pause() {
+    player.pause();
   }
 
   function openOnYouTube(seconds) {
     window.open(youtubeUrl(state.video.youtubeId, seconds), "_blank", "noopener");
   }
 
-  function pause() {
+  function handlePlayingChange(playing) {
+    el.player.classList.toggle("playing", playing);
+    if (playing) el.player.classList.add("started");
+    el.playIcon.innerHTML = `<path d="${playing ? ICON_PATHS.pause : ICON_PATHS.play}"/>`;
+    el.playIcon.parentElement.setAttribute("aria-label", playing ? "Pausar" : "Reproducir");
+    if (playing && state.readingPause !== null) {
+      state.readingPause = null;
+      renderReadingNote();
+    }
+  }
+
+  /** Syncs everything that depends on the playback position. */
+  function update() {
+    if (!state.video) return;
+    const time = player.currentTime;
+    const duration = player.duration;
+    el.progress.style.width = duration ? `${Math.min(100, (time / duration) * 100)}%` : "0";
+    el.loaded.style.width = `${player.loadedFraction * 100}%`;
+    el.clock.textContent = `${formatTime(time)} / ${formatTime(duration)}`;
+    if (!player.available) updateExternalLinks();
+
+    // The error under the playhead (the latest-starting one if they overlap).
+    const active = state.video.errors.filter((e) => time >= e.start && time <= e.end).pop() || null;
+    if (active && player.playing && active.number !== state.lastActive && active !== state.current) select(active);
+    state.lastActive = active ? active.number : null;
+    markPlaying(active);
+
+    if (player.playing) guidedPause(time, active);
+  }
+
+  /** Guided mode: pauses at the end of the error being played. */
+  function guidedPause(time, active) {
+    if (!state.guided) { state.pauseTarget = null; return; }
+    if (active && active !== state.pauseTarget && active.number !== state.lastPaused) state.pauseTarget = active;
+    const target = state.pauseTarget;
+    if (!target) return;
+    if (time < target.start - PREROLL_SECONDS - SEEK_AWAY_MARGIN || time > target.end + SEEK_AWAY_MARGIN) {
+      state.pauseTarget = null;   // the user jumped elsewhere
+      return;
+    }
+    if (time < target.end) return;
+
     player.pause();
+    state.pauseTarget = null;
+    if (state.current !== target) select(target);
+    state.lastPaused = target.number;
+    state.readingPause = target.number;
+    renderReadingNote();
+    const correction = el.panel.querySelector(".correction");
+    if (correction) {
+      correction.classList.remove("emphasis");
+      void correction.offsetWidth;   // restart the animation
+      correction.classList.add("emphasis");
+    }
+  }
+
+  // ---------- timeline ----------
+
+  function buildMarks() {
+    const { errors, duration } = state.video;
+    el.marks.innerHTML = "";
+    // Greedy lanes so overlapping intervals don't hide each other (errors are sorted by start).
+    const laneEnds = [];
+    const lanes = errors.map((error) => {
+      let lane = laneEnds.findIndex((end) => error.start >= end);
+      if (lane < 0) { lane = laneEnds.length; laneEnds.push(0); }
+      laneEnds[lane] = error.end;
+      return lane;
+    });
+    const height = laneEnds.length > 1 ? LANE.stackedHeight : LANE.height;
+    el.timeline.style.height = `${LANE.top + laneEnds.length * (height + LANE.gap) + 18}px`;
+
+    errors.forEach((error, i) => {
+      const mark = document.createElement("button");
+      mark.type = "button";
+      mark.className = `mark ${error.severity}`;
+      mark.dataset.number = error.number;
+      mark.setAttribute("aria-label", `Error ${i + 1}: ${SEVERITY_LABELS[error.severity]}, ${formatTime(error.start)}`);
+      Object.assign(mark.style, {
+        top: `${LANE.top + lanes[i] * (height + LANE.gap)}px`,
+        height: `${height}px`,
+        left: `${(error.start / duration) * 100}%`,
+        width: `${((error.end - error.start) / duration) * 100}%`,
+      });
+      mark.addEventListener("click", (event) => { event.stopPropagation(); select(error, { seek: true }); });
+      mark.addEventListener("mouseenter", () => showTip(error.start / duration, `${i + 1} · ${formatTime(error.start)} · ${error.claim}`));
+      mark.addEventListener("mouseleave", hideTip);
+      el.marks.appendChild(mark);
+    });
+  }
+
+  function railFraction(event) {
+    const rect = el.rail.getBoundingClientRect();
+    return Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+  }
+
+  function bindTimeline() {
+    el.timeline.addEventListener("click", (event) => player.seek(railFraction(event) * player.duration));
+    el.timeline.addEventListener("mousemove", (event) => {
+      if (event.target.classList.contains("mark")) return;
+      const fraction = railFraction(event);
+      showTip(fraction, formatTime(fraction * player.duration));
+    });
+    el.timeline.addEventListener("mouseleave", hideTip);
+  }
+
+  function showTip(fraction, text) {
+    el.tip.textContent = text;
+    el.tip.hidden = false;
+    // keep the tooltip inside the timeline
+    const half = el.tip.offsetWidth / 2, width = el.timeline.offsetWidth;
+    el.tip.style.left = `${Math.min(width - half, Math.max(half, fraction * width))}px`;
+  }
+
+  function hideTip() {
+    el.tip.hidden = true;
+  }
+
+  // ---------- error index ----------
+
+  function buildIndex() {
+    el.index.innerHTML = "";
+    state.video.errors.forEach((error, i) => {
+      const item = document.createElement("li");
+      item.innerHTML = `<button class="index-item" type="button" data-number="${error.number}">
+          <span class="n">${String(i + 1).padStart(2, "0")}</span>
+          <span class="time-code">${formatTime(error.start)}</span>
+          <span class="sev ${error.severity}">${SEVERITY_SHORT[error.severity]}</span>
+          <span class="claim-line"></span>
+        </button>`;
+      item.querySelector(".claim-line").textContent = error.claim;
+      item.firstElementChild.addEventListener("click", () => select(error, { seek: true }));
+      el.index.appendChild(item);
+    });
+  }
+
+  function markCurrent() {
+    const number = state.current ? state.current.number : null;
+    el.index.querySelectorAll(".index-item").forEach((item) => item.setAttribute("aria-current", String(Number(item.dataset.number) === number)));
+    el.marks.querySelectorAll(".mark").forEach((mark) => mark.classList.toggle("current", Number(mark.dataset.number) === number));
+  }
+
+  function markPlaying(active) {
+    const number = active && player.playing ? active.number : null;
+    el.index.querySelectorAll(".index-item").forEach((item) => item.classList.toggle("playing-now", Number(item.dataset.number) === number));
+  }
+
+  // ---------- panel ----------
+
+  function renderPanel() {
+    el.panel.classList.remove("revealed");
+    el.panel.innerHTML = "";
+    el.panel.appendChild(state.current ? errorView(state.current) : introView());
+    el.panel.scrollTop = 0;
+    renderReadingNote();
+    // next frame: start the highlighter animation on the claim
+    requestAnimationFrame(() => requestAnimationFrame(() => el.panel.classList.add("revealed")));
+  }
+
+  function introView() {
+    const { errors } = state.video;
+    const counts = countBySeverity(errors);
+    const pct = (n) => `${(n / errors.length) * 100}%`;
+    const body = document.createElement("div");
+    body.className = "panel-body panel-intro";
+    body.innerHTML = `
+      <span class="label">Antes de empezar</span>
+      <h2>${errors.length} errores marcados en este vídeo</h2>
+      <div class="sev-bar" aria-hidden="true"><span class="core" style="width:${pct(counts.core)}"></span><span class="inac" style="width:${pct(counts.inac)}"></span><span class="minor" style="width:${pct(counts.minor)}"></span></div>
+      <div class="sev-counts"><span class="sev core">${counts.core} graves</span><span class="sev inac">${counts.inac} inexactos</span><span class="sev minor">${counts.minor} menores</span></div>
+      <p style="margin-top:22px">Reproduce el vídeo: cuando llegue a una afirmación incorrecta, aquí verás lo que se dice y la explicación de qué falla.</p>
+      <p>Con «Pausar en cada error» activado, el vídeo se detiene al final de cada fragmento para que puedas leer la corrección con calma.</p>
+      <div class="panel-actions"><button class="btn primary" type="button" data-action="first">${icon("play")} Empezar por el primer error</button></div>`;
+    body.querySelector('[data-action="first"]').addEventListener("click", () => select(errors[0], { play: true }));
+    return body;
+  }
+
+  function errorView(error) {
+    const errors = state.video.errors;
+    const position = errors.indexOf(error);
+    const next = errors[position + 1] || null;
+    const nextVideo = state.videos[state.index + 1] || null;
+
+    const body = document.createElement("article");
+    body.className = "panel-body";
+    body.innerHTML = `
+      <div class="panel-top">
+        <span class="count">Error ${position + 1} de ${errors.length}</span>
+        <div class="nav">
+          <button class="icon-btn" type="button" data-action="prev" aria-label="Error anterior" ${position === 0 ? "disabled" : ""}>${icon("prev")}</button>
+          <button class="icon-btn" type="button" data-action="next" aria-label="Error siguiente" ${next ? "" : "disabled"}>${icon("next")}</button>
+        </div>
+      </div>
+      <div class="reading-slot"></div>
+      <div class="panel-meta"><span class="sev ${error.severity}">${SEVERITY_LABELS[error.severity]}</span>
+        <span class="time-code">${formatTime(error.start)} – ${formatTime(error.end)}</span></div>
+      <span class="label">Lo que se dice</span>
+      <p class="claim"><mark></mark></p>
+      <div class="correction"><div class="label">Lo que pasa en realidad</div><p></p></div>
+      ${error.sources.length ? `<details class="sources"><summary class="label">Fuentes (${error.sources.length})</summary>${sourcesListHtml(error.sources)}</details>` : ""}
+      <div class="panel-actions">
+        <button class="btn" type="button" data-action="fragment">${icon("play")} Ver el fragmento</button>
+        ${next ? `<button class="btn primary" type="button" data-action="next">Siguiente error →</button>`
+          : nextVideo ? `<button class="btn primary" type="button" data-action="next-video">Siguiente vídeo →</button>` : ""}
+      </div>`;
+    body.querySelector(".claim mark").textContent = error.claim;
+    body.querySelector(".correction p").textContent = error.correction;
+
+    body.querySelectorAll('[data-action="prev"]').forEach((b) => b.addEventListener("click", () => step(-1)));
+    body.querySelectorAll('[data-action="next"]').forEach((b) => b.addEventListener("click", () => step(1)));
+    body.querySelector('[data-action="fragment"]').addEventListener("click", () => playFragment(error));
+    const nextVideoButton = body.querySelector('[data-action="next-video"]');
+    if (nextVideoButton) nextVideoButton.addEventListener("click", () => openVideo(state.index + 1));
+    return body;
+  }
+
+  /** Shows or hides the "paused to read" note in the panel and the chip on the player. */
+  function renderReadingNote() {
+    const paused = state.readingPause !== null && !!state.current && state.current.number === state.readingPause;
+    el.chip.hidden = !paused;
+    const slot = el.panel.querySelector(".reading-slot");
+    if (!slot) return;
+    slot.innerHTML = "";
+    if (!paused) return;
+    const note = document.createElement("div");
+    note.className = "reading-note";
+    note.innerHTML = `<span>Vídeo en pausa para que leas la corrección.</span>
+      <button class="btn" type="button">${icon("play")} Continuar</button>`;
+    note.querySelector("button").addEventListener("click", () => player.play());
+    slot.appendChild(note);
+  }
+
+  // ---------- links and fallback ----------
+
+  function syncHash() {
+    const hash = `#${state.video.youtubeId}` + (state.current ? `/${state.current.number}` : "");
+    if (location.hash !== hash) history.replaceState(null, "", hash);
+    updateExternalLinks();
+  }
+
+  function updateExternalLinks() {
+    if (!state.video) return;
+    el.youtubeLink.href = youtubeUrl(state.video.youtubeId, player.currentTime);
+    if (App.CONFIG.SITE_URL) el.onlineLink.href = App.CONFIG.SITE_URL + location.hash;
   }
 
   function showFallback(reason) {
@@ -133,226 +430,63 @@
     el.fallbackText.textContent = fromDisk
       ? "YouTube no permite reproducir vídeos dentro de una página abierta como archivo local."
       : "No se ha podido cargar el reproductor de YouTube. Comprueba la conexión a internet.";
-    // Opened from disk: the published copy plays the videos inside the page.
-    if (fromDisk && App.CONFIG.SITE_URL) {
-      el.onlineLink.href = App.CONFIG.SITE_URL + location.hash;
-      el.onlineLink.hidden = false;
-    }
+    el.onlineLink.hidden = !(fromDisk && App.CONFIG.SITE_URL);
     el.fallback.hidden = false;
-    updateFallbackLink();
+    updateExternalLinks();
     console.warn(`YouTube player unavailable (${reason})`);
-  }
-
-  function updateFallbackLink() {
-    if (state.video) el.fallbackLink.href = youtubeUrl(state.video.youtubeId, player.currentTime);
-  }
-
-  // ---------- timeline ----------
-
-  /** Draws one button per error interval, stacking overlaps in lanes. */
-  function drawSegments() {
-    const duration = player.duration;
-    el.segments.innerHTML = "";
-    if (!duration) return;
-
-    // Greedy lane assignment: errors are sorted by start time.
-    const laneEnds = [];
-    const lanes = state.video.errors.map((error) => {
-      let lane = laneEnds.findIndex((end) => error.start >= end);
-      if (lane < 0) { lane = laneEnds.length; laneEnds.push(0); }
-      laneEnds[lane] = error.end;
-      return lane;
-    });
-    const laneHeight = laneEnds.length > 1 ? LANE_HEIGHT.stacked : LANE_HEIGHT.single;
-    const laneStep = laneHeight + LANE_GAP;
-    el.trackWrap.style.height = `${22 + laneEnds.length * laneStep}px`;
-    el.track.style.top = `${8 + laneEnds.length * laneStep}px`;
-
-    state.video.errors.forEach((error, i) => {
-      const label = `${SEVERITY_LABELS[error.severity]} · ${formatTime(error.start)}–${formatTime(error.end)}`;
-      const segment = document.createElement("button");
-      segment.type = "button";
-      segment.className = `seg ${error.severity}`;
-      segment.dataset.number = error.number;
-      segment.setAttribute("aria-label", label);
-      Object.assign(segment.style, {
-        top: `${4 + lanes[i] * laneStep}px`,
-        height: `${laneHeight}px`,
-        left: `${(error.start / duration) * 100}%`,
-        width: `${((error.end - error.start) / duration) * 100}%`,
-      });
-      segment.addEventListener("click", (event) => { event.stopPropagation(); selectError(error, { seek: true }); });
-      segment.addEventListener("mouseenter", () => showTip(error.start / duration, label));
-      segment.addEventListener("mouseleave", hideTip);
-      el.segments.appendChild(segment);
-    });
-    markSelectedSegment();
-  }
-
-  function trackFraction(event) {
-    const rect = el.track.getBoundingClientRect();
-    return Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-  }
-
-  function bindTimeline() {
-    el.trackWrap.addEventListener("click", (event) => player.seek(trackFraction(event) * player.duration));
-    el.trackWrap.addEventListener("mousemove", (event) => {
-      if (event.target.classList.contains("seg") || !player.duration) return;
-      const fraction = trackFraction(event);
-      showTip(fraction, formatTime(fraction * player.duration));
-    });
-    el.trackWrap.addEventListener("mouseleave", hideTip);
-  }
-
-  function showTip(fraction, text) {
-    el.tip.textContent = text;
-    el.tip.style.left = `${fraction * 100}%`;
-    el.tip.style.display = "block";
-  }
-
-  function hideTip() {
-    el.tip.style.display = "none";
-  }
-
-  // ---------- selection and error list ----------
-
-  /**
-   * Selects an error and opens its card.
-   * @param {object} error
-   * @param {{seek?: boolean}} options  seek: also move the video to its start
-   */
-  function selectError(error, options) {
-    state.selected = error;
-    state.lastAuto = error.number;
-    if (options && options.seek) player.seek(error.start);
-    renderList();
-  }
-
-  function markSelectedSegment() {
-    el.segments.querySelectorAll(".seg").forEach((segment) => {
-      segment.classList.toggle("sel", !!state.selected && Number(segment.dataset.number) === state.selected.number);
-    });
-  }
-
-  function createCard(error) {
-    const open = !!state.selected && state.selected.number === error.number;
-    const card = document.createElement("div");
-    card.className = `card ${error.severity}` + (open ? " sel open" : "");
-    card.dataset.number = error.number;
-    card.innerHTML = `
-      <div class="top"><span class="badge ${error.severity}">${SEVERITY_LABELS[error.severity]}</span>
-        <span class="stamp">${open ? `${formatTime(error.start)} – ${formatTime(error.end)}` : formatTime(error.start)}</span></div>
-      <p></p>
-      <div class="more">
-        <div class="fixbox"><div class="label">Corrección</div><div class="fix"></div></div>
-        ${error.sources.length ? `<div class="refs"><div class="label">Fuentes</div>${sourcesListHtml(error.sources)}</div>` : ""}
-        <button class="go" type="button">▶ Ver este momento</button>
-      </div>`;
-    card.querySelector("p").textContent = error.claim;
-    card.querySelector(".fix").textContent = error.correction;
-    card.querySelector(".go").addEventListener("click", (event) => { event.stopPropagation(); playFrom(error.start); });
-    if (!open) card.addEventListener("click", () => selectError(error, { seek: true }));
-    return card;
-  }
-
-  function renderList() {
-    [...el.mode.children].forEach((button) => button.classList.toggle("active", button.dataset.mode === state.mode));
-    el.list.innerHTML = "";
-    if (state.mode === "all") {
-      state.video.errors.forEach((error) => el.list.appendChild(createCard(error)));
-    } else if (state.selected) {
-      el.list.appendChild(createCard(state.selected));
-    } else {
-      el.list.innerHTML = `<div class="placeholder">Ningún error seleccionado. Haz clic en un intervalo de la barra,
-        o reproduce el vídeo: al llegar a un error se seleccionará solo.</div>`;
-    }
-    markSelectedSegment();
-    highlightActiveCards(player.currentTime);
-    const selectedCard = el.list.querySelector(".card.sel");
-    if (selectedCard && state.mode === "all") selectedCard.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }
-
-  function errorsAt(time) {
-    return state.video.errors.filter((error) => time >= error.start && time <= error.end);
-  }
-
-  function highlightActiveCards(time) {
-    const active = new Set(errorsAt(time).map((error) => error.number));
-    el.list.querySelectorAll(".card").forEach((card) => card.classList.toggle("active", active.has(Number(card.dataset.number))));
-  }
-
-  // ---------- live update ----------
-
-  /** Syncs progress bar, clock, auto-selection and alert with the playback position. */
-  function update() {
-    if (!state.video) return;
-    const time = player.currentTime, duration = player.duration;
-    el.played.style.width = duration ? `${(time / duration) * 100}%` : "0";
-    el.buffered.style.width = `${player.loadedFraction * 100}%`;
-    el.time.textContent = `${formatTime(time)} / ${formatTime(duration)}`;
-    if (!player.available) updateFallbackLink();
-
-    // Entering an error's interval selects it (the latest-starting one if several overlap).
-    const active = errorsAt(time);
-    const newest = active[active.length - 1];
-    if (newest && newest.number !== state.lastAuto) {
-      state.lastAuto = newest.number;
-      state.selected = newest;
-      renderList();
-    }
-    if (!newest) state.lastAuto = null;
-    highlightActiveCards(time);
-    showAlert(newest || null);
-  }
-
-  /** Shows the live alert for `error`, or hides it when `error` is null. */
-  function showAlert(error) {
-    if (!error) { el.alert.className = "alert"; el.alert.onclick = null; return; }
-    el.alert.className = `alert show ${error.severity}`;
-    el.alert.textContent = `⚠ ${SEVERITY_LABELS[error.severity]}`;
-    el.alert.onclick = () => selectError(error, { seek: false });
   }
 
   // ---------- controls and keyboard ----------
 
   function bindControls() {
-    el.playButton.addEventListener("click", togglePlayback);
+    byId("playBtn").addEventListener("click", togglePlayback);
     el.shield.addEventListener("click", togglePlayback);
-    byId("back").addEventListener("click", () => player.seek(player.currentTime - BUTTON_SEEK_SECONDS));
-    byId("fwd").addEventListener("click", () => player.seek(player.currentTime + BUTTON_SEEK_SECONDS));
-    byId("vol").addEventListener("input", (event) => player.setVolume(Number(event.target.value)));
-    byId("mute").addEventListener("click", () => player.toggleMute());
-    byId("fs").addEventListener("click", () => {
+    byId("prevBtn").addEventListener("click", () => step(-1));
+    byId("nextBtn").addEventListener("click", () => step(1));
+    byId("home").addEventListener("click", () => { pause(); onHome(); });
+    byId("muteBtn").addEventListener("click", () => {
+      const muted = player.toggleMute();
+      el.muteIcon.innerHTML = `<path d="${muted ? ICON_PATHS.muted : ICON_PATHS.volume}"/>`;
+      el.muteIcon.parentElement.setAttribute("aria-label", muted ? "Activar sonido" : "Silenciar");
+    });
+    byId("fsBtn").addEventListener("click", () => {
       if (document.fullscreenElement) document.exitFullscreen();
-      else el.player.requestFullscreen();
+      else if (el.player.requestFullscreen) el.player.requestFullscreen();
+    });
+    el.guided.addEventListener("change", () => {
+      state.guided = el.guided.checked;
+      if (!state.guided) state.pauseTarget = null;
     });
   }
 
   function bindKeyboard() {
     document.addEventListener("keydown", (event) => {
-      // Overlays (cover, tutorial) handle their own keys.
-      if (event.target.tagName === "INPUT" || document.body.dataset.overlay) return;
-      if (event.code === "Space") {
-        event.preventDefault();
-        togglePlayback();
-      } else if (event.key === "ArrowLeft") {
-        player.seek(player.currentTime - KEY_SEEK_SECONDS);
-      } else if (event.key === "ArrowRight") {
-        player.seek(player.currentTime + KEY_SEEK_SECONDS);
-      } else if (event.key.toLowerCase() === "n") {
-        const next = state.video.errors.find((error) => error.start > player.currentTime + NEXT_ERROR_MARGIN);
-        if (next) selectError(next, { seek: true });
+      // Landing and tutorial handle their own keys; modified keys are left to the browser.
+      if (document.body.dataset.overlay || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target.closest("input, textarea, select, summary, a")) return;
+      switch (event.key) {
+        case " ":
+          event.preventDefault();
+          togglePlayback();
+          break;
+        case "ArrowLeft":
+          event.preventDefault();
+          player.seek(player.currentTime - KEY_SEEK_SECONDS);
+          break;
+        case "ArrowRight":
+          event.preventDefault();
+          player.seek(player.currentTime + KEY_SEEK_SECONDS);
+          break;
+        case "n": case "N":
+          step(1);
+          break;
+        case "p": case "P":
+          step(-1);
+          break;
+        default:
       }
     });
   }
 
-  App.viewer = Object.freeze({
-    init,
-    loadVideo,
-    selectError,
-    pause,
-    update,
-    showAlert,
-    get currentVideo() { return state.video; },
-  });
+  App.viewer = Object.freeze({ init, openVideo, pause });
 })(window.App = window.App || {});
