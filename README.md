@@ -7,10 +7,11 @@ gravedad, la afirmación tal como se dice, la corrección y las fuentes.
 ## Cómo verlo
 
 - **En línea:** <https://pablogonzalezsegarra.github.io/muqip-cqit-project/>
-- **Desde el zip:** abre `index.html` con el navegador. La web funciona
-  completa, pero YouTube no reproduce vídeos dentro de una página abierta como
-  archivo local: en ese caso la web enlaza a la versión en línea y cada error
-  se puede abrir en YouTube en el segundo exacto.
+- **En local:** abre `index.html` con el navegador. YouTube no reproduce
+  vídeos dentro de una página abierta como archivo, así que en ese caso la web
+  enlaza a la versión en línea y cada error se puede abrir en YouTube en el
+  segundo exacto. Para probarla con el reproductor, sírvela con
+  `python3 -m http.server`.
 
 Hace falta conexión a internet: los vídeos se cargan desde YouTube.
 
@@ -39,5 +40,5 @@ disco, y se cargan en orden al final de `index.html`.
 
 ```
 python3 -m http.server          # http://localhost:8000, con reproductor de YouTube
-git archive --prefix=errores-cuanticos/ -o errores-cuanticos.zip HEAD   # zip de entrega
+git push                        # GitHub Pages publica la rama main en un minuto
 ```
