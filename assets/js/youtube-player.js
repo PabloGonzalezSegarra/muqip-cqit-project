@@ -5,6 +5,8 @@
  * and turns YouTube's callbacks into three handlers:
  *   onTimeUpdate()            while playing (polled) and after every seek
  *   onPlayingChange(playing)  playback started or stopped
+ *   onModeChange(passthrough) YouTube is showing something of its own (an ad,
+ *                             or loading): clicks should reach its player
  *   onUnavailable(reason)     the video cannot be played here (API blocked,
  *                             no connection, or YouTube refusing the embed)
  *
@@ -112,6 +114,15 @@
       return this.isStarted() ? this.player.getCurrentTime() : this.cursor;
     }
 
+    /**
+     * True while YouTube reports no playable content state: during ads (they
+     * report UNSTARTED) and while loading. The page then lets clicks through
+     * to YouTube's own player, e.g. so "Skip ad" can be pressed.
+     */
+    get passthrough() {
+      return this.ready && this.available && (this.state === STATE.UNSTARTED || this.state === STATE.BUFFERING);
+    }
+
     get playing() {
       return this.state === STATE.PLAYING || this.state === STATE.BUFFERING;
     }
@@ -175,6 +186,7 @@
       if (this.playing) this.startPolling(); else this.stopPolling();
       if (this.isStarted()) this.cursor = this.player.getCurrentTime();
       if (wasPlaying !== this.playing) this.emit("onPlayingChange", this.playing);
+      this.emit("onModeChange", this.passthrough);
       this.emit("onTimeUpdate");
     }
 

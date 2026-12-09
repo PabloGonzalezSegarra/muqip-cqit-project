@@ -162,7 +162,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
    never takes keyboard focus, so the page shortcuts keep working */
 /* our own poster until playback starts: hides YouTube's title/branding overlay */
 .poster-cover { position: absolute; inset: 0; background: var(--stage) center / cover no-repeat; pointer-events: none; transition: opacity 0.3s; }
-.player.started .poster-cover, .player.unavailable .poster-cover { opacity: 0; }
+.player.started .poster-cover, .player.unavailable .poster-cover, .player.passthrough .poster-cover { opacity: 0; }
+/* YouTube is showing its own content (an ad): let clicks reach it */
+.player.passthrough .player-shield { pointer-events: none; }
 .player-shield { position: absolute; inset: 0; background: transparent; border: 0; padding: 0; }
 .bigplay {
   position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; border-radius: 50%;
@@ -170,7 +172,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: rgba(245, 240, 230, 0.92); transition: opacity 0.25s, transform 0.25s var(--ease);
 }
 .bigplay svg { width: 26px; fill: var(--ink); margin-left: 4px; }
-.player.playing .bigplay, .player.unavailable .bigplay { opacity: 0; transform: scale(0.9); }
+.player.playing .bigplay, .player.unavailable .bigplay, .player.passthrough .bigplay { opacity: 0; transform: scale(0.9); }
 .player:fullscreen { border-radius: 0; aspect-ratio: auto; }
 
 .reading-chip {

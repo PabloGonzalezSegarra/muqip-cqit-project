@@ -58,6 +58,7 @@
     player = new App.YouTubePlayer("ytPlayer", {
       onTimeUpdate: update,
       onPlayingChange: handlePlayingChange,
+      onModeChange: (passthrough) => el.player.classList.toggle("passthrough", passthrough),
       onUnavailable: showFallback,
     });
 
