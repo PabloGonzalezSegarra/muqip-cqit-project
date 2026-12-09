@@ -1,0 +1,8 @@
+# Text files use LF line endings.
+* text=auto eol=lf
+*.jpg binary
+
+# Repository plumbing left out of `git archive` (the submitted zip).
+.gitignore     export-ignore
+.gitattributes export-ignore
+.nojekyll      export-ignore

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Errores conceptuales, con su minuto exacto y su corrección, en tres vídeos de divulgación sobre física cuántica.">
+<title>Errores cuánticos</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+
+<!-- ================= VIEWER ================= -->
+<header>
+  <button class="brand" id="brand" type="button" title="Volver a la portada">Errores cuánticos</button>
+  <nav class="selector" id="selector" aria-label="Seleccionar vídeo"></nav>
+  <button class="help" id="helpBtn" type="button" title="Cómo funciona" aria-label="Ver tutorial">?</button>
+</header>
+
+<main>
+  <section>
+    <h1 id="title"></h1>
+    <div class="sub" id="sub"></div>
+
+    <div class="player" id="player">
+      <div class="player-frame" id="ytPlayer"></div>
+      <button class="player-shield" id="shield" type="button" aria-label="Reproducir o pausar"></button>
+      <span class="bigplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span>
+      <div class="fallback" id="fallback" hidden>
+        <strong>El vídeo no se puede reproducir aquí</strong>
+        <span id="fallbackText"></span>
+        <a id="onlineLink" href="#" hidden>Abrir la versión en línea ↗</a>
+        <a id="fallbackLink" class="secondary" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">Ver en YouTube ↗</a>
+        <span>La barra de errores y las correcciones siguen funcionando: «Ver este momento» abre YouTube en el segundo exacto.</span>
+      </div>
+      <button class="alert" id="alert" type="button"></button>
+    </div>
+
+    <div class="controls">
+      <div class="track-wrap" id="trackWrap">
+        <div class="track" id="track">
+          <div class="buffered" id="buffered"></div>
+          <div class="played" id="played"><div class="knob" style="left:100%"></div></div>
+        </div>
+        <div id="segs"></div>
+        <div class="tip" id="tip"></div>
+      </div>
+      <div class="row">
+        <button id="playBtn" type="button" aria-label="Reproducir o pausar"><svg viewBox="0 0 24 24" id="playIcon"><path d="M6 4l15 8-15 8z"/></svg></button>
+        <button id="back" type="button" aria-label="Retroceder 10 s"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+        <button id="fwd" type="button" aria-label="Avanzar 10 s"><svg viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/></svg></button>
+        <button id="mute" type="button" aria-label="Silenciar"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button>
+        <input type="range" class="vol" id="vol" min="0" max="1" step="0.05" value="1" aria-label="Volumen">
+        <span class="time" id="time">0:00 / 0:00</span>
+        <div class="legend">
+          <span><i style="background:var(--core)"></i>Error grave</span>
+          <span><i style="background:var(--inac)"></i>Inexacto</span>
+          <span><i style="background:var(--minor)"></i>Menor</span>
+        </div>
+        <button id="fs" type="button" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
+      </div>
+    </div>
+
+    <div class="note">Intervalos aproximados (±5 s) · <kbd>?</kbd> arriba a la derecha para ver el tutorial</div>
+  </section>
+
+  <aside>
+    <div class="side-head">
+      <h2>Errores</h2>
+    </div>
+    <div class="mode" id="mode" role="group" aria-label="Qué errores mostrar">
+      <button type="button" data-mode="all">Todos</button><button type="button" data-mode="sel">Seleccionado</button>
+    </div>
+    <div class="list" id="list"></div>
+  </aside>
+</main>
+
+<!-- ================= COVER ================= -->
+<div id="cover">
+  <div class="c-brand">Errores<br>cuánticos</div>
+  <div class="c-tag">Vídeos de divulgación cuántica, error a error</div>
+  <div class="c-row" id="posters"></div>
+</div>
+
+<!-- ================= TUTORIAL ================= -->
+<div id="tour" role="dialog" aria-label="Tutorial">
+  <div class="t-block"></div>
+  <div class="t-hole" id="tHole"></div>
+  <div class="t-card" id="tCard">
+    <div class="t-step" id="tStep"></div>
+    <div class="t-title" id="tTitle"></div>
+    <div class="t-visual" id="tVisual"></div>
+    <div class="t-nav">
+      <div class="t-dots" id="tDots"></div>
+      <button class="t-prev" id="tPrev" type="button" aria-label="Paso anterior">←</button>
+      <button class="t-next" id="tNext" type="button">→</button>
+    </div>
+  </div>
+</div>
+
+<!-- Classic scripts (not ES modules) so the page also works opened from disk. Order matters. -->
+<script src="assets/js/config.js"></script>
+<script src="assets/data/videos.js"></script>
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/youtube-player.js"></script>
+<script src="assets/js/viewer.js"></script>
+<script src="assets/js/intro.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
