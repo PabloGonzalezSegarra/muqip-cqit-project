@@ -68,6 +68,7 @@
       this.pollTimer = null;
       this.isMuted = false;    // tracked here: YouTube's isMuted() lags behind mute()
       this.requested = false;  // play was asked for the current video (it may be showing an ad)
+      this.playWhenReady = false;
     }
 
     /**
@@ -112,6 +113,7 @@
       this.durationHint = duration || 0;
       this.cursor = 0;
       this.requested = false;
+      this.playWhenReady = false;
       this.state = STATE.UNSTARTED;
       this.stopPolling();
       if (!this.player) this.create();
@@ -121,8 +123,10 @@
     }
 
     get duration() {
-      // Until the current video has started, YouTube may still report the previous one.
-      const reported = this.isStarted() ? this.player.getDuration() : 0;
+      // Only trust YouTube's length once it refers to the current video
+      // (right after switching it may still report the previous one).
+      const data = this.ready && this.available && this.player.getVideoData ? this.player.getVideoData() : null;
+      const reported = data && data.video_id === this.videoId ? this.player.getDuration() : 0;
       return reported || this.durationHint;
     }
 
@@ -149,7 +153,8 @@
     }
 
     play() {
-      if (!this.ready || !this.available) return;
+      if (!this.available) return;
+      if (!this.ready) { this.playWhenReady = true; return; }   // clicked before YouTube finished loading
       // Once requested, never reload: YouTube may be showing an ad before the video.
       if (this.requested || this.isStarted()) this.player.playVideo();
       else this.player.loadVideoById({ videoId: this.videoId, startSeconds: this.cursor });
@@ -157,6 +162,7 @@
     }
 
     pause() {
+      this.playWhenReady = false;
       if (this.requested || this.isStarted()) this.player.pauseVideo();
     }
 
@@ -198,6 +204,7 @@
       // The video may have changed while the player was being created.
       const data = this.player.getVideoData ? this.player.getVideoData() : null;
       if (this.videoId && this.available && (!data || data.video_id !== this.videoId)) this.player.cueVideoById(this.videoId);
+      if (this.playWhenReady) { this.playWhenReady = false; this.play(); }
     }
 
     handleState(state) {

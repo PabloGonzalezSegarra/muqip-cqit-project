@@ -1,6 +1,6 @@
 # Errores cuánticos
 
-Revisión de errores conceptuales en tres vídeos de divulgación sobre física
+Revisión de errores conceptuales en vídeos de divulgación sobre física
 cuántica. Cada error aparece marcado en la línea de tiempo del vídeo, con su
 gravedad, la afirmación tal como se dice, la corrección y las fuentes.
 
@@ -26,6 +26,7 @@ assets/
   js/
     config.js           ajustes (dirección pública de la web)
     utils.js            utilidades comunes
+    content.js          comprueba y completa los datos de videos.js
     youtube-player.js   envoltorio de la API del reproductor de YouTube
     viewer.js           selector, reproductor, línea de tiempo y lista de errores
     tour.js             tutorial (saltable y repetible)
@@ -35,6 +36,19 @@ assets/
 Sin dependencias ni paso de compilación: son archivos estáticos. Los scripts
 son clásicos (no módulos ES) para que la página también funcione abierta desde
 disco, y se cargan en orden al final de `index.html`.
+
+## Añadir o quitar vídeos
+
+Todo el contenido está en `assets/data/videos.js`; no hay que tocar nada más.
+
+- **Añadir:** copia la plantilla de la cabecera del archivo al final de la
+  lista y rellena `youtubeId`, `title` y los errores. El recorrido sigue el
+  orden de la lista. Lo demás es opcional: sin `poster` se usa la miniatura
+  de YouTube y sin `duration` la barra se dibuja cuando carga el vídeo.
+- **Quitar:** borra el objeto del vídeo de la lista.
+- **Comprobar:** abre la web y mira la consola del navegador; si algún dato
+  está mal, aparece un aviso `[videos.js]` y ese vídeo o error se omite en
+  lugar de romper la página.
 
 ## Desarrollo
 

@@ -100,7 +100,7 @@
   }
 
   App.utils = Object.freeze({
-    SEVERITY_LABELS, SEVERITY_SHORT, LANGUAGE_NAMES, byId, formatTime, youtubeUrl,
+    SEVERITY_LABELS, SEVERITY_SHORT, LANGUAGE_NAMES, byId, formatTime, escapeHtml, youtubeUrl,
     sourcesListHtml, countBySeverity, ICON_PATHS, icon,
   });
 })(window.App = window.App || {});

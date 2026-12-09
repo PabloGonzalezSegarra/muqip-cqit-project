@@ -17,7 +17,7 @@
 
   /** target: element to highlight (null = card centred on screen). */
   const STEPS = [
-    { target: "#tabs", title: "Tres vídeos",
+    { target: "#tabs", title: "Los vídeos, en orden",
       text: "Los vídeos van en este orden. Al terminar uno, la web te lleva al siguiente; si quieres, también puedes saltar a otro desde aquí." },
     { target: "#controls", title: "Cada marca es un error",
       text: "Las marcas sobre la barra señalan los fragmentos con errores: rojo si es grave, ocre si es inexacto y gris si es menor. Haz clic en una para ir a ese momento." },

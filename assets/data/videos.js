@@ -1,21 +1,35 @@
 /**
- * Website content: the reviewed videos and the errors found in each one.
+ * Website content: the reviewed videos, in the order the route follows, and
+ * the errors found in each one. To add a video, append an object to this
+ * list; to remove one, delete its object. Nothing else needs to change.
  *
  * Each video:
- *   youtubeId   YouTube video id (also used as the page anchor, e.g. index.html#iZ5I_P4XUWQ)
- *   title       full title shown above the player
- *   shortTitle  label of the video selector
- *   language    language of the video ("ES", "EN")
- *   duration    length in seconds, used to draw the timeline before the player loads
- *   errors      list sorted by start time
+ *   youtubeId   YouTube video id (required; also the page anchor, e.g. index.html#iZ5I_P4XUWQ)
+ *   title       full title shown above the player (required)
+ *   shortTitle  label of the video tab (optional, defaults to the title)
+ *   language    "ES" or "EN" (optional)
+ *   duration    length in seconds (optional; draws the timeline before YouTube loads)
+ *   poster      image shown before playback (optional; defaults to YouTube's thumbnail)
+ *   errors      list of errors (required; any order, the page sorts them by start)
  *
  * Each error:
- *   number      error number in the review (stable id, not necessarily consecutive)
- *   severity    "core" (serious error), "inac" (inaccurate) or "minor"
- *   start, end  interval in seconds where the claim is made (approximate, about ±5 s)
- *   claim       what the video says
- *   correction  what is wrong and the correct explanation
- *   sources     bibliographic references; "doi:", "arXiv:" and bare URLs become links
+ *   number      error number (optional; stable id used in links like #<youtubeId>/<number>)
+ *   severity    "core" (serious), "inac" (inaccurate) or "minor" (required)
+ *   start, end  interval in seconds where the claim is made, approximate (required)
+ *   claim       what the video says (required)
+ *   correction  what is wrong and the correct explanation (required)
+ *   sources     bibliographic references (optional); "doi:", "arXiv:" and bare URLs become links
+ *
+ * Template for a new video:
+ *   {
+ *     "youtubeId": "XXXXXXXXXXX",
+ *     "title": "Título del vídeo",
+ *     "errors": [
+ *       { "severity": "core", "start": 75, "end": 90,
+ *         "claim": "Lo que dice el vídeo.", "correction": "Lo que pasa en realidad.",
+ *         "sources": ["Autor (año). Título. doi:..."] }
+ *     ]
+ *   }
  */
 window.App = window.App || {};
 window.App.VIDEOS = [
@@ -25,6 +39,7 @@ window.App.VIDEOS = [
     "shortTitle": "Kaku y Rogan",
     "language": "EN",
     "duration": 833,
+    "poster": "assets/img/cqefo5DwA2I.jpg",
     "errors": [
       {
         "number": 1,
@@ -201,6 +216,7 @@ window.App.VIDEOS = [
     "shortTitle": "Entrelazamiento",
     "language": "ES",
     "duration": 305,
+    "poster": "assets/img/iZ5I_P4XUWQ.jpg",
     "errors": [
       {
         "number": 12,
@@ -340,6 +356,7 @@ window.App.VIDEOS = [
     "shortTitle": "Cuántica en 25 min",
     "language": "ES",
     "duration": 1562,
+    "poster": "assets/img/bkUjjTwluQI.jpg",
     "errors": [
       {
         "number": 10,

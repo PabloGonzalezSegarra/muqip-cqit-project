@@ -6,8 +6,8 @@
 (function (App) {
   "use strict";
 
-  const { byId, countBySeverity, formatTime, LANGUAGE_NAMES } = App.utils;
-  const videos = App.VIDEOS;
+  const { byId, countBySeverity, formatTime, escapeHtml, LANGUAGE_NAMES } = App.utils;
+  const videos = App.content.prepareVideos(App.VIDEOS);
   const landing = byId("landing");
   const app = byId("app");
 
@@ -37,17 +37,18 @@
       const item = document.createElement("li");
       item.className = "video-row";
       item.innerHTML = `
-          <span class="thumb" style="background-image:url('assets/img/${video.youtubeId}.jpg')"></span>
+          <span class="thumb"></span>
           <span>
             <span class="row-title"></span>
             <span class="meta">
-              <span class="label">${LANGUAGE_NAMES[video.language] || video.language}</span>
-              <span class="label">${formatTime(video.duration)}</span>
+              ${video.language ? `<span class="label">${LANGUAGE_NAMES[video.language] || escapeHtml(video.language)}</span>` : ""}
+              ${video.duration ? `<span class="label">${formatTime(video.duration)}</span>` : ""}
               <span class="sev core">${counts.core} graves</span><span class="sev inac">${counts.inac} inexactos</span><span class="sev minor">${counts.minor} menores</span>
             </span>
           </span>
           <span class="step label">Vídeo ${index + 1}</span>`;
       item.querySelector(".row-title").textContent = video.title;
+      item.querySelector(".thumb").style.backgroundImage = `url("${video.poster}")`;
       list.appendChild(item);
     });
     // The tour runs from start to finish: first video, with the tutorial.
@@ -64,11 +65,16 @@
   App.viewer.init(videos, { onHome: showLanding });
   App.tour.init();
   buildLanding();
+  if (!videos.length) {
+    // Nothing valid to show (see the warnings in the console).
+    byId("startBtn").disabled = true;
+    byId("videoList").textContent = "No hay vídeos que mostrar.";
+  }
 
   /** Shows whatever the address points to (also when the user edits it). */
   function route() {
     const target = parseHash();
-    if (target) showViewer(target.index, target.errorNumber);
+    if (target && videos.length) showViewer(target.index, target.errorNumber);
     else showLanding();
   }
 

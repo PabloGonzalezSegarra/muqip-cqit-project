@@ -16,7 +16,7 @@
 (function (App) {
   "use strict";
 
-  const { byId, formatTime, SEVERITY_LABELS, SEVERITY_SHORT, LANGUAGE_NAMES, countBySeverity, sourcesListHtml, youtubeUrl, icon, ICON_PATHS } = App.utils;
+  const { byId, formatTime, escapeHtml, SEVERITY_LABELS, SEVERITY_SHORT, LANGUAGE_NAMES, countBySeverity, sourcesListHtml, youtubeUrl, icon, ICON_PATHS } = App.utils;
 
   const PREROLL_SECONDS = 2;        // fragments start a little before the claim
   const KEY_SEEK_SECONDS = 5;
@@ -34,6 +34,7 @@
     pauseTarget: null,   // error whose end will pause playback (guided mode)
     lastPaused: null,    // number of the error that already paused, so it doesn't pause twice
     readingPause: null,  // number of the error the video is paused for
+    marksPending: false, // timeline waits for the video length
   };
 
   let player = null;
@@ -73,7 +74,7 @@
     state.videos.forEach((video, i) => {
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = video.shortTitle;
+      button.textContent = `${i + 1}. ${video.shortTitle}`;   // numbered: it is the route order
       button.addEventListener("click", () => openVideo(i));
       el.tabs.appendChild(button);
     });
@@ -99,12 +100,12 @@
       const counts = countBySeverity(video.errors);
       el.meta.innerHTML =
         `<span class="label">Vídeo ${index + 1} de ${state.videos.length}</span>` +
-        `<span class="label">${LANGUAGE_NAMES[video.language] || video.language}</span>` +
-        `<span class="label">${formatTime(video.duration)}</span>` +
+        (video.language ? `<span class="label">${LANGUAGE_NAMES[video.language] || escapeHtml(video.language)}</span>` : "") +
+        (video.duration ? `<span class="label">${formatTime(video.duration)}</span>` : "") +
         `<span class="sev core">${counts.core} graves</span><span class="sev inac">${counts.inac} inexactos</span><span class="sev minor">${counts.minor} menores</span>`;
       player.load(video.youtubeId, video.duration);
       el.player.classList.remove("started");
-      el.poster.style.backgroundImage = `url("assets/img/${video.youtubeId}.jpg")`;
+      el.poster.style.backgroundImage = `url("${video.poster}")`;
       buildMarks();
       buildIndex();
     }
@@ -209,6 +210,7 @@
     el.loaded.style.width = `${player.loadedFraction * 100}%`;
     el.clock.textContent = `${formatTime(time)} / ${formatTime(duration)}`;
     if (!player.available) updateExternalLinks();
+    if (state.marksPending && duration) { buildMarks(); markCurrent(); }
 
     // The error under the playhead (the latest-starting one if they overlap).
     const active = state.video.errors.filter((e) => time >= e.start && time <= e.end).pop() || null;
@@ -247,9 +249,16 @@
 
   // ---------- timeline ----------
 
+  /**
+   * Draws the error marks. Needs the video length: from the data file, or
+   * from YouTube once it reports it (update() calls this again then).
+   */
   function buildMarks() {
-    const { errors, duration } = state.video;
+    const { errors } = state.video;
+    const duration = state.video.duration || player.duration;
     el.marks.innerHTML = "";
+    state.marksPending = !duration;
+    if (!duration) return;
     // Greedy lanes so overlapping intervals don't hide each other (errors are sorted by start).
     const laneEnds = [];
     const lanes = errors.map((error) => {
@@ -359,8 +368,9 @@
       </table>
       <p>Reproduce el vídeo: cuando llegue a una afirmación incorrecta, aquí aparecerá lo que se dice y la corrección.</p>
       <p>Con «Pausar en cada error» activado, el vídeo se detiene al final de cada fragmento para leer la corrección con calma.</p>
-      <div class="panel-actions"><button class="btn primary" type="button" data-action="first">${icon("play")} Empezar por el primer error</button></div>`;
-    body.querySelector('[data-action="first"]').addEventListener("click", () => select(errors[0], { play: true }));
+      ${errors.length ? `<div class="panel-actions"><button class="btn primary" type="button" data-action="first">${icon("play")} Empezar por el primer error</button></div>` : ""}`;
+    const first = body.querySelector('[data-action="first"]');
+    if (first) first.addEventListener("click", () => select(errors[0], { play: true }));
     return body;
   }
 
