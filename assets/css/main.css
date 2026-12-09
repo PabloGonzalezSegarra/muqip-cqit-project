@@ -292,7 +292,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sources a:hover { text-decoration-color: var(--ink); }
 
 .panel-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
-/* buttons that move the route forward ("Empezar", "Siguiente vídeo"): they stand out and beat gently */
+/* buttons that move the route forward ("Empezar por el primer vídeo / error",
+   "Siguiente vídeo"): they stand out and beat gently */
 .btn.advance {
   background: #2f8a5c; border-color: #2f8a5c; color: #fff;
   box-shadow: 0 6px 16px -8px rgba(47, 138, 92, 0.8);

@@ -369,7 +369,7 @@
       </table>
       <p>Reproduce el vídeo: cuando llegue a una afirmación incorrecta, aquí aparecerá lo que se dice y la corrección.</p>
       <p>Con «Pausar en cada error» activado, el vídeo se detiene al final de cada fragmento para leer la corrección con calma.</p>
-      ${errors.length ? `<div class="panel-actions"><button class="btn primary" type="button" data-action="first">${icon("play")} Empezar por el primer error</button></div>` : ""}`;
+      ${errors.length ? `<div class="panel-actions"><button class="btn primary advance" type="button" data-action="first">${icon("play")} Empezar por el primer error</button></div>` : ""}`;
     const first = body.querySelector('[data-action="first"]');
     if (first) first.addEventListener("click", () => select(errors[0], { play: true }));
     return body;
