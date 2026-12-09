@@ -72,7 +72,10 @@
     state.videos.forEach((video, i) => {
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = video.shortTitle;
+      const num = document.createElement("span");
+      num.className = "num";
+      num.textContent = String(i + 1).padStart(2, "0");
+      button.append(num, video.shortTitle);
       const lang = document.createElement("span");
       lang.className = "lang";
       lang.textContent = video.language;
@@ -328,13 +331,10 @@
   // ---------- panel ----------
 
   function renderPanel() {
-    el.panel.classList.remove("revealed");
     el.panel.innerHTML = "";
     el.panel.appendChild(state.current ? errorView(state.current) : introView());
     el.panel.scrollTop = 0;
     renderReadingNote();
-    // next frame: start the highlighter animation on the claim
-    requestAnimationFrame(() => requestAnimationFrame(() => el.panel.classList.add("revealed")));
   }
 
   function introView() {
@@ -344,12 +344,15 @@
     const body = document.createElement("div");
     body.className = "panel-body panel-intro";
     body.innerHTML = `
-      <h2>${errors.length} errores marcados en este vídeo</h2>
+      <h2>${errors.length} errores en este vídeo</h2>
       <div class="sev-bar" aria-hidden="true"><span class="core" style="width:${pct(counts.core)}"></span><span class="inac" style="width:${pct(counts.inac)}"></span><span class="minor" style="width:${pct(counts.minor)}"></span></div>
-      <div class="sev-counts"><span class="sev core">${counts.core} graves</span><span class="sev inac">${counts.inac} inexactos</span><span class="sev minor">${counts.minor} menores</span></div>
-      <p>Reproduce el vídeo: cada vez que llegue a una afirmación incorrecta, en esta hoja verás lo que se dice y la explicación de qué falla.</p>
-      <p>Con «Pausar en cada error» activado, el vídeo se detiene al final de cada fragmento para que puedas leer la corrección con calma.</p>
-      <p class="hand red">¿Empezamos?</p>
+      <table class="sev-table">
+        <tr><td><span class="sev core">Graves</span></td><td>${counts.core}</td><td>La física está mal en un concepto central.</td></tr>
+        <tr><td><span class="sev inac">Inexactos</span></td><td>${counts.inac}</td><td>Errores de hecho, históricos o verdades a medias.</td></tr>
+        <tr><td><span class="sev minor">Menores</span></td><td>${counts.minor}</td><td>Expresiones imprecisas o simplificaciones.</td></tr>
+      </table>
+      <p>Reproduce el vídeo: cuando llegue a una afirmación incorrecta, aquí aparecerá lo que se dice y la corrección.</p>
+      <p>Con «Pausar en cada error» activado, el vídeo se detiene al final de cada fragmento para leer la corrección.</p>
       <div class="panel-actions"><button class="btn primary" type="button" data-action="first">${icon("play")} Empezar por el primer error</button></div>`;
     body.querySelector('[data-action="first"]').addEventListener("click", () => select(errors[0], { play: true }));
     return body;
@@ -365,32 +368,32 @@
     body.className = "panel-body";
     body.innerHTML = `
       <header class="sheet-head">
-        <span class="count">Error ${position + 1} <small>de ${errors.length}</small></span>
+        <div>
+          <div class="kicker-line"><span class="sev-tag ${error.severity}">${SEVERITY_SHORT[error.severity]}</span>
+            <span class="time-code">${formatTime(error.start)} – ${formatTime(error.end)}</span></div>
+          <h2 class="count">Error ${position + 1} <span>/ ${errors.length}</span></h2>
+        </div>
         <div class="nav">
           <button class="icon-btn" type="button" data-action="prev" aria-label="Error anterior" ${position === 0 ? "disabled" : ""}>${icon("prev")}</button>
           <button class="icon-btn" type="button" data-action="next" aria-label="Error siguiente" ${next ? "" : "disabled"}>${icon("next")}</button>
         </div>
       </header>
-      <div class="sheet-meta">
-        <span class="stamp ${error.severity}">${SEVERITY_SHORT[error.severity]}</span>
-        <span class="time-code">minuto ${formatTime(error.start)} – ${formatTime(error.end)}</span>
-      </div>
       <div class="reading-slot"></div>
       <section class="said">
-        <p class="hand red">Lo que dice el vídeo:</p>
-        <p class="claim"><mark></mark></p>
+        <h3 class="section-label">Lo que dice el vídeo</h3>
+        <blockquote class="claim"></blockquote>
       </section>
       <section class="fixed">
-        <p class="hand green">Lo que pasa en realidad:</p>
+        <h3 class="section-label">Corrección</h3>
         <p class="correction-text"></p>
       </section>
-      ${error.sources.length ? `<details class="sources"><summary>Fuentes (${error.sources.length})</summary>${sourcesListHtml(error.sources)}</details>` : ""}
+      ${error.sources.length ? `<details class="sources"><summary>Referencias (${error.sources.length})</summary>${sourcesListHtml(error.sources)}</details>` : ""}
       <div class="panel-actions">
         <button class="btn" type="button" data-action="fragment">${icon("play")} Ver el fragmento</button>
         ${next ? `<button class="btn primary" type="button" data-action="next">Siguiente error →</button>`
           : nextVideo ? `<button class="btn primary" type="button" data-action="next-video">Siguiente vídeo →</button>` : ""}
       </div>`;
-    body.querySelector(".claim mark").textContent = error.claim;
+    body.querySelector(".claim").textContent = error.claim;
     body.querySelector(".correction-text").textContent = error.correction;
 
     body.querySelectorAll('[data-action="prev"]').forEach((b) => b.addEventListener("click", () => step(-1)));
@@ -411,7 +414,7 @@
     if (!paused) return;
     const note = document.createElement("div");
     note.className = "reading-note";
-    note.innerHTML = `<span>Vídeo en pausa: lee la corrección con calma.</span>
+    note.innerHTML = `<span>Vídeo en pausa al final del fragmento.</span>
       <button class="btn primary" type="button">${icon("play")} Continuar</button>`;
     note.querySelector("button").addEventListener("click", () => player.play());
     slot.appendChild(note);

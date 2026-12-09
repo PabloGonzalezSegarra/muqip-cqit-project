@@ -8,8 +8,8 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Caveat:wght@600&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
-<link rel="stylesheet" href="assets/css/main.css?v=4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@500&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/css/main.css?v=5">
 </head>
 <body>
 
@@ -20,15 +20,14 @@
   <p class="lede">Tres vídeos populares de divulgación cuántica, revisados minuto a minuto.
     Cada vez que el vídeo afirma algo incorrecto, lo marcamos, explicamos qué falla y
     damos la versión correcta con sus fuentes.</p>
-  <div class="legend-inline">
-    <span class="sev core">Error grave</span>
-    <span class="sev inac">Inexacto</span>
-    <span class="sev minor">Menor</span>
+  <div class="severity-key">
+    <div><span class="sev core">Grave</span><p>La física está mal de una forma que confunde sobre un concepto central.</p></div>
+    <div><span class="sev inac">Inexacto</span><p>Un error de hecho, histórico o una verdad a medias.</p></div>
+    <div><span class="sev minor">Menor</span><p>Una expresión imprecisa o una simplificación que conviene matizar.</p></div>
   </div>
-  <p class="hand red landing-note" aria-hidden="true">elige uno para empezar ↓</p>
   <ol class="video-list" id="videoList" aria-label="Vídeos revisados"></ol>
   <div class="landing-foot">
-    <span>Las marcas de color indican la gravedad de cada error.</span>
+    <span>Elige un vídeo para empezar.</span>
     <button class="link-button" id="landingHelp" type="button">Cómo funciona</button>
   </div>
 </div>
@@ -122,12 +121,12 @@
 </div>
 
 <!-- Classic scripts (not ES modules) so the page also works opened from disk. Order matters. -->
-<script src="assets/js/config.js?v=4"></script>
-<script src="assets/data/videos.js?v=4"></script>
-<script src="assets/js/utils.js?v=4"></script>
-<script src="assets/js/youtube-player.js?v=4"></script>
-<script src="assets/js/viewer.js?v=4"></script>
-<script src="assets/js/tour.js?v=4"></script>
-<script src="assets/js/main.js?v=4"></script>
+<script src="assets/js/config.js?v=5"></script>
+<script src="assets/data/videos.js?v=5"></script>
+<script src="assets/js/utils.js?v=5"></script>
+<script src="assets/js/youtube-player.js?v=5"></script>
+<script src="assets/js/viewer.js?v=5"></script>
+<script src="assets/js/tour.js?v=5"></script>
+<script src="assets/js/main.js?v=5"></script>
 </body>
 </html>

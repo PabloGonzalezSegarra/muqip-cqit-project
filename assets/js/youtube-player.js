@@ -2,7 +2,7 @@
  * Thin wrapper around the YouTube IFrame Player API.
  *
  * It exposes what the page needs (play, pause, seek, mute, current time)
- * and turns YouTube's callbacks into three handlers:
+ * and turns YouTube's callbacks into these handlers:
  *   onTimeUpdate()            while playing (polled) and after every seek
  *   onPlayingChange(playing)  playback started or stopped
  *   onModeChange(passthrough) YouTube is showing something of its own (an ad,
@@ -52,7 +52,7 @@
   class YouTubePlayer {
     /**
      * @param {string} elementId  element that YouTube replaces with its iframe
-     * @param {{onTimeUpdate?: Function, onPlayingChange?: Function, onUnavailable?: Function}} handlers
+     * @param {{onTimeUpdate?: Function, onPlayingChange?: Function, onModeChange?: Function, onUnavailable?: Function}} handlers
      */
     constructor(elementId, handlers) {
       this.handlers = handlers || {};
@@ -106,7 +106,8 @@
     }
 
     get duration() {
-      const reported = this.ready && this.available ? this.player.getDuration() : 0;
+      // Until the current video has started, YouTube may still report the previous one.
+      const reported = this.isStarted() ? this.player.getDuration() : 0;
       return reported || this.durationHint;
     }
 
