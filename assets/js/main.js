@@ -6,7 +6,7 @@
 (function (App) {
   "use strict";
 
-  const { byId, countBySeverity, formatTime } = App.utils;
+  const { byId, countBySeverity, formatTime, LANGUAGE_NAMES } = App.utils;
   const videos = App.VIDEOS;
   const landing = byId("landing");
   const app = byId("app");
@@ -36,16 +36,17 @@
       const counts = countBySeverity(video.errors);
       const item = document.createElement("li");
       item.innerHTML = `<button class="video-row" type="button">
-          <span class="idx">${String(index + 1).padStart(2, "0")}</span>
           <span class="thumb" style="background-image:url('assets/img/${video.youtubeId}.jpg')"></span>
           <span>
             <span class="row-title"></span>
             <span class="meta">
-              <span class="label">${video.language} · ${formatTime(video.duration)} · ${video.errors.length} errores</span>
-              <span class="sev core">${counts.core}</span><span class="sev inac">${counts.inac}</span><span class="sev minor">${counts.minor}</span>
+              <span class="label">${LANGUAGE_NAMES[video.language] || video.language}</span>
+              <span class="label">${formatTime(video.duration)}</span>
+              <span class="label">${video.errors.length} errores:</span>
+              <span class="sev core">${counts.core} graves</span><span class="sev inac">${counts.inac} inexactos</span><span class="sev minor">${counts.minor} menores</span>
             </span>
           </span>
-          <span class="go">Ver →</span>
+          <span class="go">Abrir</span>
         </button>`;
       item.querySelector(".row-title").textContent = video.title;
       item.firstElementChild.addEventListener("click", () => showViewer(index));

@@ -15,6 +15,9 @@
     minor: "Menor",
   });
 
+  /** Language codes used in the data, as shown to the reader. */
+  const LANGUAGE_NAMES = Object.freeze({ ES: "En español", EN: "En inglés" });
+
   /** Short labels for tight spaces (error index). */
   const SEVERITY_SHORT = Object.freeze({ core: "Grave", inac: "Inexacto", minor: "Menor" });
 
@@ -97,7 +100,7 @@
   }
 
   App.utils = Object.freeze({
-    SEVERITY_LABELS, SEVERITY_SHORT, byId, formatTime, youtubeUrl,
+    SEVERITY_LABELS, SEVERITY_SHORT, LANGUAGE_NAMES, byId, formatTime, youtubeUrl,
     sourcesListHtml, countBySeverity, ICON_PATHS, icon,
   });
 })(window.App = window.App || {});

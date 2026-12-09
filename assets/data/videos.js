@@ -22,7 +22,7 @@ window.App.VIDEOS = [
   {
     "youtubeId": "cqefo5DwA2I",
     "title": "Michio Kaku: computación cuántica y chatbots",
-    "shortTitle": "Kaku · Rogan",
+    "shortTitle": "Kaku y Rogan",
     "language": "EN",
     "duration": 833,
     "errors": [

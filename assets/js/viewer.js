@@ -16,7 +16,7 @@
 (function (App) {
   "use strict";
 
-  const { byId, formatTime, SEVERITY_LABELS, SEVERITY_SHORT, countBySeverity, sourcesListHtml, youtubeUrl, icon, ICON_PATHS } = App.utils;
+  const { byId, formatTime, SEVERITY_LABELS, SEVERITY_SHORT, LANGUAGE_NAMES, countBySeverity, sourcesListHtml, youtubeUrl, icon, ICON_PATHS } = App.utils;
 
   const PREROLL_SECONDS = 2;        // fragments start a little before the claim
   const KEY_SEEK_SECONDS = 5;
@@ -72,14 +72,7 @@
     state.videos.forEach((video, i) => {
       const button = document.createElement("button");
       button.type = "button";
-      const num = document.createElement("span");
-      num.className = "num";
-      num.textContent = String(i + 1).padStart(2, "0");
-      button.append(num, video.shortTitle);
-      const lang = document.createElement("span");
-      lang.className = "lang";
-      lang.textContent = video.language;
-      button.appendChild(lang);
+      button.textContent = video.shortTitle;
       button.addEventListener("click", () => openVideo(i));
       el.tabs.appendChild(button);
     });
@@ -104,8 +97,9 @@
       el.title.textContent = video.title;
       const counts = countBySeverity(video.errors);
       el.meta.innerHTML =
-        `<span class="label">${video.language} · ${formatTime(video.duration)} · ${video.errors.length} errores</span>` +
-        `<span class="sev core">${counts.core}</span><span class="sev inac">${counts.inac}</span><span class="sev minor">${counts.minor}</span>`;
+        `<span class="label">${LANGUAGE_NAMES[video.language] || video.language}</span>` +
+        `<span class="label">${formatTime(video.duration)}</span>` +
+        `<span class="sev core">${counts.core} graves</span><span class="sev inac">${counts.inac} inexactos</span><span class="sev minor">${counts.minor} menores</span>`;
       player.load(video.youtubeId, video.duration);
       el.player.classList.remove("started");
       el.poster.style.backgroundImage = `url("assets/img/${video.youtubeId}.jpg")`;
@@ -266,7 +260,7 @@
         width: `${((error.end - error.start) / duration) * 100}%`,
       });
       mark.addEventListener("click", (event) => { event.stopPropagation(); select(error, { seek: true }); });
-      mark.addEventListener("mouseenter", () => showTip(error.start / duration, `${i + 1} · ${formatTime(error.start)} · ${error.claim}`));
+      mark.addEventListener("mouseenter", () => showTip(error.start / duration, `Error ${i + 1}, en ${formatTime(error.start)}: ${error.claim}`));
       mark.addEventListener("mouseleave", hideTip);
       el.marks.appendChild(mark);
     });
@@ -340,12 +334,10 @@
   function introView() {
     const { errors } = state.video;
     const counts = countBySeverity(errors);
-    const pct = (n) => `${(n / errors.length) * 100}%`;
     const body = document.createElement("div");
     body.className = "panel-body panel-intro";
     body.innerHTML = `
       <h2>${errors.length} errores en este vídeo</h2>
-      <div class="sev-bar" aria-hidden="true"><span class="core" style="width:${pct(counts.core)}"></span><span class="inac" style="width:${pct(counts.inac)}"></span><span class="minor" style="width:${pct(counts.minor)}"></span></div>
       <table class="sev-table">
         <tr><td><span class="sev core">Graves</span></td><td>${counts.core}</td><td>La física está mal en un concepto central.</td></tr>
         <tr><td><span class="sev inac">Inexactos</span></td><td>${counts.inac}</td><td>Errores de hecho, históricos o verdades a medias.</td></tr>
@@ -370,8 +362,8 @@
       <header class="sheet-head">
         <div>
           <div class="kicker-line"><span class="sev-tag ${error.severity}">${SEVERITY_SHORT[error.severity]}</span>
-            <span class="time-code">${formatTime(error.start)} – ${formatTime(error.end)}</span></div>
-          <h2 class="count">Error ${position + 1} <span>/ ${errors.length}</span></h2>
+            <span class="time-code">de ${formatTime(error.start)} a ${formatTime(error.end)}</span></div>
+          <h2 class="count">Error ${position + 1} <span>de ${errors.length}</span></h2>
         </div>
         <div class="nav">
           <button class="icon-btn" type="button" data-action="prev" aria-label="Error anterior" ${position === 0 ? "disabled" : ""}>${icon("prev")}</button>
@@ -390,8 +382,8 @@
       ${error.sources.length ? `<details class="sources"><summary>Referencias (${error.sources.length})</summary>${sourcesListHtml(error.sources)}</details>` : ""}
       <div class="panel-actions">
         <button class="btn" type="button" data-action="fragment">${icon("play")} Ver el fragmento</button>
-        ${next ? `<button class="btn primary" type="button" data-action="next">Siguiente error →</button>`
-          : nextVideo ? `<button class="btn primary" type="button" data-action="next-video">Siguiente vídeo →</button>` : ""}
+        ${next ? `<button class="btn primary" type="button" data-action="next">Siguiente error</button>`
+          : nextVideo ? `<button class="btn primary" type="button" data-action="next-video">Siguiente vídeo</button>` : ""}
       </div>`;
     body.querySelector(".claim").textContent = error.claim;
     body.querySelector(".correction-text").textContent = error.correction;

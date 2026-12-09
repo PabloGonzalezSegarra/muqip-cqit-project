@@ -26,7 +26,12 @@
     { target: "#guidedSwitch", title: "Recorrido guiado",
       text: "Con esta opción activada, el vídeo se detiene al final de cada error para que leas la corrección con calma. «Continuar» sigue reproduciendo." },
     { target: null, title: "Atajos de teclado",
-      html: "<kbd>Espacio</kbd> reproduce o pausa · <kbd>N</kbd> / <kbd>P</kbd> error siguiente o anterior · <kbd>←</kbd> <kbd>→</kbd> cinco segundos.<br><br>Puedes volver a ver este tutorial cuando quieras desde «Cómo funciona»." },
+      html: `<ul class="keys">
+          <li><kbd>Espacio</kbd> reproduce o pausa el vídeo.</li>
+          <li><kbd>N</kbd> va al error siguiente y <kbd>P</kbd> al anterior.</li>
+          <li>Las flechas izquierda y derecha mueven el vídeo cinco segundos.</li>
+        </ul>
+        <p style="margin-top:12px">Puedes volver a ver este tutorial cuando quieras desde «Cómo funciona».</p>` },
   ];
 
   let el = null;

@@ -9,22 +9,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@500&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
-<link rel="stylesheet" href="assets/css/main.css?v=5">
+<link rel="stylesheet" href="assets/css/main.css?v=6">
 </head>
 <body>
 
 <!-- ================= LANDING ================= -->
 <div class="landing" id="landing">
-  <p class="label kicker">Física cuántica · divulgación · revisión crítica</p>
   <h1 class="display">Errores <em>cuánticos</em></h1>
   <p class="lede">Tres vídeos populares de divulgación cuántica, revisados minuto a minuto.
     Cada vez que el vídeo afirma algo incorrecto, lo marcamos, explicamos qué falla y
     damos la versión correcta con sus fuentes.</p>
-  <div class="severity-key">
-    <div><span class="sev core">Grave</span><p>La física está mal de una forma que confunde sobre un concepto central.</p></div>
-    <div><span class="sev inac">Inexacto</span><p>Un error de hecho, histórico o una verdad a medias.</p></div>
-    <div><span class="sev minor">Menor</span><p>Una expresión imprecisa o una simplificación que conviene matizar.</p></div>
-  </div>
+  <p class="severity-key">Cada error tiene uno de tres niveles. Es <span class="sev core">grave</span> cuando
+    la física está mal en un concepto central, <span class="sev inac">inexacto</span> cuando es un error
+    de hecho, histórico o una verdad a medias, y <span class="sev minor">menor</span> cuando es una
+    expresión imprecisa o una simplificación que conviene matizar.</p>
   <ol class="video-list" id="videoList" aria-label="Vídeos revisados"></ol>
   <div class="landing-foot">
     <span>Elige un vídeo para empezar.</span>
@@ -64,8 +62,8 @@
           <strong>El vídeo no se puede reproducir aquí</strong>
           <span id="fallbackText"></span>
           <div class="actions">
-            <a class="btn primary" id="onlineLink" href="#" hidden>Abrir la versión en línea ↗</a>
-            <a class="btn" id="youtubeLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">Ver en YouTube ↗</a>
+            <a class="btn primary" id="onlineLink" href="#" hidden>Abrir la versión en línea</a>
+            <a class="btn" id="youtubeLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">Ver en YouTube</a>
           </div>
           <small>Las correcciones siguen disponibles: «Ver el fragmento» abre YouTube en el segundo exacto.</small>
         </div>
@@ -94,7 +92,7 @@
       <section class="index" aria-labelledby="indexTitle">
         <div class="index-head">
           <h2 id="indexTitle">Índice de errores</h2>
-          <span class="label">Los tiempos son aproximados (±5 s)</span>
+          <span class="label">Los tiempos son aproximados, con un margen de unos 5 segundos</span>
         </div>
         <ol id="errorIndex"></ol>
       </section>
@@ -111,7 +109,7 @@
   <div class="tour-card" id="tourCard">
     <span class="label" id="tourStep"></span>
     <h3 id="tourTitle"></h3>
-    <p id="tourText"></p>
+    <div class="tour-text" id="tourText"></div>
     <div class="tour-nav">
       <button class="link-button skip" id="tourSkip" type="button">Saltar tutorial</button>
       <button class="btn" id="tourPrev" type="button">Atrás</button>
@@ -121,12 +119,12 @@
 </div>
 
 <!-- Classic scripts (not ES modules) so the page also works opened from disk. Order matters. -->
-<script src="assets/js/config.js?v=5"></script>
-<script src="assets/data/videos.js?v=5"></script>
-<script src="assets/js/utils.js?v=5"></script>
-<script src="assets/js/youtube-player.js?v=5"></script>
-<script src="assets/js/viewer.js?v=5"></script>
-<script src="assets/js/tour.js?v=5"></script>
-<script src="assets/js/main.js?v=5"></script>
+<script src="assets/js/config.js?v=6"></script>
+<script src="assets/data/videos.js?v=6"></script>
+<script src="assets/js/utils.js?v=6"></script>
+<script src="assets/js/youtube-player.js?v=6"></script>
+<script src="assets/js/viewer.js?v=6"></script>
+<script src="assets/js/tour.js?v=6"></script>
+<script src="assets/js/main.js?v=6"></script>
 </body>
 </html>
