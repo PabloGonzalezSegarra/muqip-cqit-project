@@ -46,6 +46,9 @@ Todo el contenido está en `assets/data/videos.js`; no hay que tocar nada más.
   orden de la lista. Lo demás es opcional: sin `poster` se usa la miniatura
   de YouTube y sin `duration` la barra se dibuja cuando carga el vídeo.
 - **Quitar:** borra el objeto del vídeo de la lista.
+- **Fórmulas:** la afirmación y la corrección admiten LaTeX, que se muestra
+  con KaTeX: `$...$` dentro del texto y `$$...$$` en bloque. En el archivo
+  cada barra invertida va doble, por ejemplo `"$\\hbar/2$"`.
 - **Comprobar:** abre la web y mira la consola del navegador; si algún dato
   está mal, aparece un aviso `[videos.js]` y ese vídeo o error se omite en
   lugar de romper la página.

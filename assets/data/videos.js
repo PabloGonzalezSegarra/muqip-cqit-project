@@ -18,6 +18,8 @@
  *   start, end  interval in seconds where the claim is made, approximate (required)
  *   claim       what the video says (required)
  *   correction  what is wrong and the correct explanation (required)
+ *               claim and correction accept LaTeX: $...$ inline, $$...$$ as a block.
+ *               In this file every backslash is written twice: "$\\hbar/2$".
  *   sources     bibliographic references (optional); "doi:", "arXiv:" and bare URLs become links
  *
  * Template for a new video:
@@ -248,7 +250,7 @@ window.App.VIDEOS = [
         "start": 108,
         "end": 135,
         "claim": "Cada partícula es «a la vez roja y azul»; la segunda «también está en superposición… pero conectada con la primera»; separadas, «cada una seguirá siendo azul y roja a la vez».",
-        "correction": "Confunde superposición con entrelazamiento. Dos partículas cada una en su propia superposición forman un estado producto, que por definición NO está entrelazado. En el estado entrelazado (|RA⟩+|AR⟩)/√2 ninguna tiene estado propio: cada una por separado es una MEZCLA 50/50, no una superposición. La superposición es del par.",
+        "correction": "Confunde superposición con entrelazamiento. Dos partículas cada una en su propia superposición forman un estado producto, que por definición NO está entrelazado. En el estado entrelazado $(\\lvert RA\\rangle + \\lvert AR\\rangle)/\\sqrt{2}$ ninguna tiene estado propio: cada una por separado es una MEZCLA 50/50, no una superposición. La superposición es del par.",
         "sources": [
           "Horodecki, R. et al. (2009). Quantum entanglement. Rev. Mod. Phys. 81, 865. arXiv:quant-ph/0702225",
           "Preskill, J. (2015). Lecture Notes for Ph219/CS219: Quantum Information, Chapter 2. Caltech. preskill.caltech.edu/ph219/chap2_15.pdf"
@@ -364,7 +366,7 @@ window.App.VIDEOS = [
         "start": 18,
         "end": 28,
         "claim": "Stern–Gerlach: «Alineados con el campo, sentirán una fuerza que los desvía hacia arriba».",
-        "correction": "Un dipolo en un campo uniforme siente un par, no una fuerza. Lo que separa el haz es el gradiente del campo, F = ∇(μ·B). Por eso los polos del imán tienen formas distintas.",
+        "correction": "Un dipolo en un campo uniforme siente un par, no una fuerza. Lo que separa el haz es el gradiente del campo, $\\mathbf{F} = \\nabla(\\boldsymbol{\\mu}\\cdot\\mathbf{B})$. Por eso los polos del imán tienen formas distintas.",
         "sources": [
           "Schmidt-Böcking, H. et al. (2016). The Stern-Gerlach experiment revisited. Eur. Phys. J. H 41, 327. arXiv:1609.09311"
         ]
@@ -412,7 +414,7 @@ window.App.VIDEOS = [
         "start": 375,
         "end": 395,
         "claim": "Incertidumbre con «posición y velocidad»; «determinar una característica indetermina la otra».",
-        "correction": "El par es posición y MOMENTO. Y es un compromiso entre dispersiones, σx·σp ≥ ħ/2, no un todo o nada.",
+        "correction": "El par es posición y MOMENTO. Y es un compromiso entre dispersiones, $\\sigma_x\\,\\sigma_p \\ge \\hbar/2$, no un todo o nada.",
         "sources": [
           "Busch, P., Heinonen, T. & Lahti, P. (2007). Heisenberg's uncertainty principle. Physics Reports 452, 155. arXiv:quant-ph/0609185",
           "Tong, D. (2025). Quantum Mechanics. Lecture notes, University of Cambridge. damtp.cam.ac.uk/user/tong/qm/qm.pdf"
@@ -435,7 +437,7 @@ window.App.VIDEOS = [
         "start": 468,
         "end": 477,
         "claim": "La ecuación de Schrödinger «casualmente tiene mucho parecido con la ecuación de ondas».",
-        "correction": "Ni es casualidad ni se parece tanto. La ecuación de ondas es de segundo orden en el tiempo, la de Schrödinger, iħ ∂ψ/∂t = Ĥψ, es de PRIMER orden y compleja. Tiene soluciones ondulatorias por el factor i, y Schrödinger la construyó a propósito a partir de las ondas de De Broglie.",
+        "correction": "Ni es casualidad ni se parece tanto. La ecuación de ondas es de segundo orden en el tiempo, la de Schrödinger, $i\\hbar\\,\\partial_t\\psi = \\hat{H}\\psi$, es de PRIMER orden y compleja. Tiene soluciones ondulatorias por el factor i, y Schrödinger la construyó a propósito a partir de las ondas de De Broglie.",
         "sources": [
           "Tong, D. (2025). Quantum Mechanics. Lecture notes, University of Cambridge. damtp.cam.ac.uk/user/tong/qm/qm.pdf",
           "Ward, D. W. & Volkmer, S. M. (2006). How to derive the Schrödinger equation. arXiv:physics/0610121"
@@ -583,7 +585,7 @@ window.App.VIDEOS = [
         "start": 1430,
         "end": 1440,
         "claim": "Los cúbits «pueden ser 0, 1 o ambos».",
-        "correction": "La simplificación habitual. Un cúbit tiene amplitudes complejas sobre |0⟩ y |1⟩, y la ventaja viene de la interferencia entre ellas, no de \"ser ambos\".",
+        "correction": "La simplificación habitual. Un cúbit tiene amplitudes complejas sobre $\\lvert 0\\rangle$ y $\\lvert 1\\rangle$, y la ventaja viene de la interferencia entre ellas, no de \"ser ambos\".",
         "sources": [
           "Preskill, J. (2015). Lecture Notes for Ph219/CS219: Quantum Information, Chapter 2. Caltech. preskill.caltech.edu/ph219/chap2_15.pdf",
           "Aaronson, S. (2008). The limits of quantum computers. Scientific American 298(3), 62–69 (versión preliminar del autor: scottaaronson.com/writings/limitsqc-draft.pdf)"

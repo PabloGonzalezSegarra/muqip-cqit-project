@@ -77,6 +77,26 @@
     return `<ol>${sources.map((s) => `<li>${sourceToHtml(s)}</li>`).join("")}</ol>`;
   }
 
+  /**
+   * Typesets LaTeX inside an element with KaTeX: $…$ or \(…\) inline,
+   * $$…$$ or \[…\] as a display block. Text must already be in the element
+   * (set with textContent). If KaTeX could not load, the text stays as is.
+   */
+  const MATH_DELIMITERS = [
+    { left: "$$", right: "$$", display: true },
+    { left: "\\[", right: "\\]", display: true },
+    { left: "$", right: "$", display: false },
+    { left: "\\(", right: "\\)", display: false },
+  ];
+  function renderMath(element) {
+    if (!element || typeof window.renderMathInElement !== "function") return;
+    try {
+      window.renderMathInElement(element, { delimiters: MATH_DELIMITERS, throwOnError: false });
+    } catch (error) {
+      console.warn("Could not typeset a formula", error);
+    }
+  }
+
   /** { core, inac, minor } counts for a list of errors. */
   function countBySeverity(errors) {
     const counts = { core: 0, inac: 0, minor: 0 };
@@ -101,6 +121,6 @@
 
   App.utils = Object.freeze({
     SEVERITY_LABELS, SEVERITY_SHORT, LANGUAGE_NAMES, byId, formatTime, escapeHtml, youtubeUrl,
-    sourcesListHtml, countBySeverity, ICON_PATHS, icon,
+    sourcesListHtml, renderMath, countBySeverity, ICON_PATHS, icon,
   });
 })(window.App = window.App || {});

@@ -16,7 +16,7 @@
 (function (App) {
   "use strict";
 
-  const { byId, formatTime, escapeHtml, SEVERITY_LABELS, SEVERITY_SHORT, LANGUAGE_NAMES, countBySeverity, sourcesListHtml, youtubeUrl, icon, ICON_PATHS } = App.utils;
+  const { byId, formatTime, escapeHtml, SEVERITY_LABELS, SEVERITY_SHORT, LANGUAGE_NAMES, countBySeverity, sourcesListHtml, renderMath, youtubeUrl, icon, ICON_PATHS } = App.utils;
 
   const PREROLL_SECONDS = 2;        // fragments start a little before the claim
   const KEY_SEEK_SECONDS = 5;
@@ -329,6 +329,7 @@
           <span class="claim-line"></span>
         </button>`;
       item.querySelector(".claim-line").textContent = error.claim;
+      renderMath(item.querySelector(".claim-line"));
       item.firstElementChild.addEventListener("click", () => select(error, { seek: true }));
       el.index.appendChild(item);
     });
@@ -413,6 +414,8 @@
       </div>`;
     body.querySelector(".claim").textContent = error.claim;
     body.querySelector(".correction-text").textContent = error.correction;
+    renderMath(body.querySelector(".claim"));
+    renderMath(body.querySelector(".correction-text"));
 
     body.querySelectorAll('[data-action="prev"]').forEach((b) => b.addEventListener("click", () => step(-1)));
     body.querySelectorAll('[data-action="next"]').forEach((b) => b.addEventListener("click", () => step(1)));

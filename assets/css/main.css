@@ -275,6 +275,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding: 2px 0 2px 22px; border-left: 3px solid var(--fix);
   font: 400 20.5px/1.7 var(--serif); color: var(--ink);
 }
+/* formulas (KaTeX): same colour as the text, a touch larger, long ones scroll */
+.katex { font-size: 1.05em; color: inherit; }
+.katex-display { margin: 0.7em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.claim-line .katex { font-size: 1em; }
 .fixed.emphasis .correction-text { animation: emphasis 1.8s var(--ease); }
 
 .sources { margin-top: 30px; border-top: 1px solid var(--rule); padding-top: 14px; }
