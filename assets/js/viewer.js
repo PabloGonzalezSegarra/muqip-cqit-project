@@ -433,7 +433,6 @@
       <section class="said">
         <h3 class="section-label">What the video says</h3>
         <blockquote class="claim"></blockquote>
-        ${error.claimTranslation ? `<p class="claim-translation"></p>` : ""}
       </section>
       <section class="fixed">
         <h3 class="section-label">Why it is wrong</h3>
@@ -450,7 +449,6 @@
     if (error.title) body.querySelector(".error-title").textContent = error.title;
     body.querySelector(".claim").textContent = error.claim;
     renderMath(body.querySelector(".claim"));
-    if (error.claimTranslation) body.querySelector(".claim-translation").textContent = error.claimTranslation;
     renderRichText(body.querySelector(".explanation"), error.explanation, error.figures);
     if (error.correctPart) {
       body.querySelector(".right .section-label").textContent = error.correctPartLabel;

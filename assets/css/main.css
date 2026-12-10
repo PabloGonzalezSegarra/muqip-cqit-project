@@ -286,7 +286,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-left: 3px solid var(--core);
   font: italic 400 21px/1.5 var(--serif-display); color: var(--ink);
 }
-.claim-translation { margin: 10px 0 0 25px; font-size: 15px; line-height: 1.5; font-style: italic; color: var(--ink-3); }
 
 /* explanation text written in videos.js (paragraphs, lists, figures, formulas) */
 .rich { font: 400 18.5px/1.7 var(--serif); color: var(--ink); }

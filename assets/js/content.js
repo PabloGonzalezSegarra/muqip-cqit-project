@@ -7,7 +7,7 @@
  * - Required per video: youtubeId, title and a list of errors.
  * - Required per error: category (a known code), at least one interval,
  *   claim and explanation (the old field name "correction" is accepted too).
- * - Optional per error: number, severity, title, claimTranslation,
+ * - Optional per error: number, severity, title,
  *   correctPart (+ correctPartLabel), checkedIn, figures and sources.
  * - Intervals are sorted; each error also gets start/end (first start, last
  *   end) and errors are sorted by start. Anything malformed is skipped with a
@@ -83,7 +83,6 @@
       start: intervals[0].start,
       end: intervals[intervals.length - 1].end,
       claim: raw.claim.trim(),
-      claimTranslation: text(raw.claimTranslation),
       explanation,
       correctPart: text(raw.correctPart),
       correctPartLabel: text(raw.correctPartLabel) || "Correct part",

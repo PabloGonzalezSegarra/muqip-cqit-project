@@ -51,10 +51,9 @@ field and includes a template. Nothing else needs to change.
   (major error or inaccuracy) is optional.
 - **Intervals:** `intervals` takes one or more stretches of the video; each is
   a mark on the timeline, and the guided pause stops at the end of each one.
-- **Texts:** `claim` (the quote), `claimTranslation` (approximate
-  translation), `explanation` (why it is wrong), `correctPart` (what is right,
-  or how to say it instead, with its heading in `correctPartLabel`),
-  `checkedIn` and `sources`. In `explanation`, paragraphs are separated by a
+- **Texts:** `claim` (the quote), `explanation` (why it is wrong),
+  `correctPart` (what is right, or how to say it instead, with its heading in
+  `correctPartLabel`), `checkedIn` and `sources`. In `explanation`, paragraphs are separated by a
   blank line, lines starting with `- ` form a list and `*text*` is italic.
 - **Formulas:** LaTeX through KaTeX: `$...$` or `\(...\)` inline and `$$...$$`
   or `\[...\]` as a block. In the file every backslash is written twice, e.g.

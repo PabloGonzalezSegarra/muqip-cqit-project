@@ -24,7 +24,6 @@
  *   intervals      [{ "start": s, "end": s }, ...] in seconds, one or more (required;
  *                  a single "start"/"end" pair is also accepted)
  *   claim          what the video says, quoted in its own language (required)
- *   claimTranslation  approximate translation of the quote (optional)
  *   explanation    why it is wrong (required). Paragraphs are separated by a blank
  *                  line ("\n\n"). A paragraph whose lines start with "- " is a list.
  *                  A paragraph "[[figure:ID]]" shows the figure ID from "figures".
