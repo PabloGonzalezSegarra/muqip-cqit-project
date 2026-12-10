@@ -35,7 +35,7 @@
   const MAX_RECOVERIES = 4;              // rebuilds per video before giving up
   const RECOVERY_DELAYS_MS = [1000, 2500, 5000, 8000];
   const POLL_INTERVAL_MS = 250;
-  const DEFAULT_VOLUME = 50;             // 0-100; the page starts at half volume
+  const DEFAULT_VOLUME = 40;             // 0-100; the page starts a bit below half volume
 
   // YT.PlayerState values, copied so they can be used before the API loads.
   const STATE = Object.freeze({ UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 });
