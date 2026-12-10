@@ -22,7 +22,7 @@
     { target: "#controls", title: "Each mark is an error",
       text: "The marks above the bar show the clips with errors; their colour gives the type of error (T1 to T4). Click one to go to that moment." },
     { target: "#panel", title: "What is said and why it is wrong",
-      text: "Here you see the type of error, the quote from the video and our explanation of why it is wrong, with formulas, figures and sources. The arrows move from one error to the next." },
+      text: "Here you see the type of error, the quote from the video and the explanation of why it is wrong, with formulas, figures and sources. The arrows move from one error to the next." },
     { target: "#guidedSwitch", title: "Guided route",
       text: "With this option on, the video stops at the end of each error so you can read the correction calmly. “Continue” resumes playback." },
     { target: null, title: "Keyboard shortcuts",
