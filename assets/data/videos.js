@@ -94,6 +94,9 @@ window.App.VIDEOS = [
         "number": 1,
         "category": "T3",
         "severity": "core",
+        "sources": [
+          "Master's degree in Quantum Information and Photonics, Quantum Communications course, UD4: Quantum Key Distribution."
+        ],
         "title": "QKD presented as detecting interception of the message",
         "intervals": [
           {
@@ -115,6 +118,9 @@ window.App.VIDEOS = [
         "number": 2,
         "category": "T3",
         "severity": "inac",
+        "sources": [
+          "Master's degree in Quantum Information and Photonics, Quantum Communications course, UD4: Quantum Key Distribution."
+        ],
         "title": "Security attributed to fragility",
         "intervals": [
           {
@@ -140,6 +146,9 @@ window.App.VIDEOS = [
         "number": 3,
         "category": "T3",
         "severity": "inac",
+        "sources": [
+          "Master's degree in Quantum Information and Photonics, Quantum Photonics course, UD2: Field Quantization."
+        ],
         "title": "Perfect correlation presented as the signature of entanglement",
         "intervals": [
           {
@@ -161,6 +170,9 @@ window.App.VIDEOS = [
         "number": 4,
         "category": "T4",
         "severity": "core",
+        "sources": [
+          "Master's degree in Quantum Information and Photonics, Quantum Computing and Programming course, UD2: Quantum Algorithms and Protocols."
+        ],
         "title": "Teleportation described as replication",
         "intervals": [
           {
