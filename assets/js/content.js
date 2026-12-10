@@ -5,7 +5,7 @@
  *
  * - Categories: code -> { name, original, color }.
  * - Required per video: youtubeId, title and a list of errors; optional:
- *   shortTitle, language, duration, poster and speaker { name, credentials }.
+ *   shortTitle, language, duration, poster and speaker { name, credentials, sources }.
  * - Required per error: category (a known code), at least one interval,
  *   claim and explanation (the old field name "correction" is accepted too).
  * - Optional per error: number, severity, title,
@@ -120,7 +120,13 @@
       language: text(raw.language),
       duration: isTime(raw.duration) ? raw.duration : 0,
       speaker: raw.speaker && isText(raw.speaker.name)
-        ? Object.freeze({ name: raw.speaker.name.trim(), credentials: text(raw.speaker.credentials) })
+        ? Object.freeze({
+          name: raw.speaker.name.trim(),
+          credentials: text(raw.speaker.credentials),
+          sources: (Array.isArray(raw.speaker.sources) ? raw.speaker.sources : [])
+            .filter((s) => s && isText(s.label) && /^https?:\/\//.test(s.url || ""))
+            .map((s) => Object.freeze({ label: s.label.trim(), url: s.url.trim() })),
+        })
         : null,
       poster: text(raw.poster) || `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`,
       errors: unique,

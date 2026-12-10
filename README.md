@@ -46,8 +46,10 @@ field and includes a template. Nothing else needs to change.
   them. Required: `youtubeId`, `title` and the errors. Without `poster` the
   YouTube thumbnail is used; without `duration` the timeline is drawn once
   YouTube reports the length.
-  `speaker` (`name` and `credentials`) shows who makes the statements and
-  their background, on the landing page and on each video's first panel.
+  `speaker` (`name`, `credentials` and `sources`, a list of links with
+  `label` and `url`) shows who makes the statements, their background and
+  where that information comes from, on the landing page and on each video's
+  first panel.
 - **Error types:** `CATEGORIES` defines each type (code, name, optional
   original wording and colour). Every error has a `category`; `severity`
   (major error or inaccuracy) is optional.

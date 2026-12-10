@@ -20,7 +20,7 @@
 
   const {
     byId, formatTime, escapeHtml, SEVERITY_LABELS, SEVERITY_SHORT, LANGUAGE_NAMES, severitySummary,
-    countByCategory, categoryTag, sourcesListHtml, renderMath, renderRichText, youtubeUrl, icon, ICON_PATHS,
+    countByCategory, categoryTag, renderSpeaker, sourcesListHtml, renderMath, renderRichText, youtubeUrl, icon, ICON_PATHS,
   } = App.utils;
 
   const PREROLL_SECONDS = 2;        // fragments start a little before the claim
@@ -387,7 +387,7 @@
     body.className = "panel-body panel-intro";
     body.innerHTML = `
       <h2>${errors.length} ${errors.length === 1 ? "error" : "errors"} in this video</h2>
-      ${state.video.speaker ? `<div class="speaker-box"><span class="label">Speaker</span><p><b></b><span class="credentials"></span></p></div>` : ""}
+      ${state.video.speaker ? `<div class="speaker-box"><span class="label">Speaker</span><p class="speaker"></p></div>` : ""}
       <table class="sev-table">
         ${rows.map((row) => `<tr><td>${categoryTag(row.category)}</td><td>${row.count}</td></tr>`).join("")}
       </table>
@@ -395,10 +395,7 @@
       <p>Play the video: when it reaches a wrong statement, this panel shows what is said and why it is wrong.</p>
       <p>With “Pause at each error” on, the video stops at the end of each clip so you can read the correction calmly.</p>
       ${errors.length ? `<div class="panel-actions"><button class="btn primary advance" type="button" data-action="first">${icon("play")} Start with the first error</button></div>` : ""}`;
-    if (state.video.speaker) {
-      body.querySelector(".speaker-box b").textContent = state.video.speaker.name;
-      body.querySelector(".speaker-box .credentials").textContent = state.video.speaker.credentials ? `, ${state.video.speaker.credentials}.` : ".";
-    }
+    if (state.video.speaker) renderSpeaker(body.querySelector(".speaker-box .speaker"), state.video.speaker);
     const first = body.querySelector('[data-action="first"]');
     if (first) first.addEventListener("click", () => select(errors[0], { play: true }));
     return body;

@@ -114,6 +114,30 @@
       .map((k) => `<span class="sev ${k}">${counts[k]} ${SEVERITY_PLURAL[k][counts[k] === 1 ? 0 : 1]}</span>`).join("");
   }
 
+  /** Fills a speaker line: bold name, credentials and source links (all as text, never HTML). */
+  function renderSpeaker(container, speaker) {
+    container.textContent = "";
+    const name = document.createElement("b");
+    name.textContent = speaker.name;
+    container.appendChild(name);
+    if (speaker.credentials) container.appendChild(document.createTextNode(`, ${speaker.credentials}.`));
+    if (speaker.sources.length) {
+      const links = document.createElement("span");
+      links.className = "speaker-sources";
+      links.appendChild(document.createTextNode(speaker.sources.length > 1 ? "Sources: " : "Source: "));
+      speaker.sources.forEach((source, i) => {
+        if (i) links.appendChild(document.createTextNode(", "));
+        const a = document.createElement("a");
+        a.href = source.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = source.label;
+        links.appendChild(a);
+      });
+      container.appendChild(links);
+    }
+  }
+
   /** Category codes present in a list of errors, in category order, with counts. */
   function countByCategory(errors, categories) {
     return Object.keys(categories)
@@ -211,6 +235,6 @@
   App.utils = Object.freeze({
     SEVERITY_LABELS, SEVERITY_SHORT, LANGUAGE_NAMES, byId, formatTime, escapeHtml, youtubeUrl,
     sourcesListHtml, renderMath, renderRichText, countBySeverity, severitySummary,
-    countByCategory, categoryTag, ICON_PATHS, icon,
+    countByCategory, categoryTag, renderSpeaker, ICON_PATHS, icon,
   });
 })(window.App = window.App || {});

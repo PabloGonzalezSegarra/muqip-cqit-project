@@ -6,7 +6,7 @@
 (function (App) {
   "use strict";
 
-  const { byId, formatTime, escapeHtml, LANGUAGE_NAMES, severitySummary, countByCategory, categoryTag } = App.utils;
+  const { byId, formatTime, escapeHtml, LANGUAGE_NAMES, severitySummary, countByCategory, categoryTag, renderSpeaker } = App.utils;
   const { categories, videos } = App.content.prepare(App.CATEGORIES, App.VIDEOS);
   const landing = byId("landing");
   const app = byId("app");
@@ -40,7 +40,7 @@
           <span class="thumb"></span>
           <span>
             <span class="row-title"></span>
-            ${video.speaker ? `<span class="speaker"><b></b><span class="credentials"></span></span>` : ""}
+            ${video.speaker ? `<span class="speaker"></span>` : ""}
             <span class="meta">
               ${video.language ? `<span class="label">${LANGUAGE_NAMES[video.language] || escapeHtml(video.language)}</span>` : ""}
               ${video.duration ? `<span class="label">${formatTime(video.duration)}</span>` : ""}
@@ -50,10 +50,7 @@
             </span>
           </span>`;
       item.querySelector(".row-title").textContent = video.title;
-      if (video.speaker) {
-        item.querySelector(".speaker b").textContent = video.speaker.name;
-        item.querySelector(".speaker .credentials").textContent = video.speaker.credentials ? `, ${video.speaker.credentials}` : "";
-      }
+      if (video.speaker) renderSpeaker(item.querySelector(".speaker"), video.speaker);
       item.querySelector(".thumb").style.backgroundImage = `url("${video.poster}")`;
       list.appendChild(item);
     });
