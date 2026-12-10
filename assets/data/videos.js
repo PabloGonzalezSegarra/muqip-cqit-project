@@ -14,6 +14,8 @@
  *   language     language of the video, "ES" or "EN" (optional)
  *   duration     length in seconds (optional; draws the timeline before YouTube loads)
  *   poster       image shown before playback (optional; defaults to YouTube's thumbnail)
+ *   speaker      { "name": "...", "credentials": "education and position" } of the person
+ *                whose statements are reviewed (optional)
  *   errors       list of errors (required; any order, the page sorts them by time)
  *
  * Each error:
@@ -71,6 +73,10 @@ window.App.VIDEOS = [
     "title": "¿Cómo funciona la comunicación cuántica? | Ángel Ballesteros",
     "shortTitle": "Quantum communication",
     "language": "ES",
+    "speaker": {
+      "name": "Ángel Ballesteros",
+      "credentials": "Full Professor of Physics and head of the Mathematical Physics group at the University of Burgos; coordinator at Burgos of the Q-CAYLE project on secure quantum communications"
+    },
     "duration": 3210,
     "errors": [
       {
@@ -168,6 +174,10 @@ window.App.VIDEOS = [
     "title": "La mecánica cuántica | WestCOL × Santaolalla",
     "shortTitle": "WestCOL & Santaolalla",
     "language": "ES",
+    "speaker": {
+      "name": "Javier Santaolalla",
+      "credentials": "telecommunications engineer and PhD in particle physics (Complutense University of Madrid); former CERN researcher in the CMS experiment, in the team behind the Higgs boson discovery; science communicator"
+    },
     "duration": 853,
     "errors": [
       {

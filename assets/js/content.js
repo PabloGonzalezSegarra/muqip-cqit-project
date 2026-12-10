@@ -4,7 +4,8 @@
  * alone. The header of videos.js documents every field.
  *
  * - Categories: code -> { name, original, color }.
- * - Required per video: youtubeId, title and a list of errors.
+ * - Required per video: youtubeId, title and a list of errors; optional:
+ *   shortTitle, language, duration, poster and speaker { name, credentials }.
  * - Required per error: category (a known code), at least one interval,
  *   claim and explanation (the old field name "correction" is accepted too).
  * - Optional per error: number, severity, title,
@@ -118,6 +119,9 @@
       shortTitle: text(raw.shortTitle) || raw.title.trim(),
       language: text(raw.language),
       duration: isTime(raw.duration) ? raw.duration : 0,
+      speaker: raw.speaker && isText(raw.speaker.name)
+        ? Object.freeze({ name: raw.speaker.name.trim(), credentials: text(raw.speaker.credentials) })
+        : null,
       poster: text(raw.poster) || `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`,
       errors: unique,
     });
