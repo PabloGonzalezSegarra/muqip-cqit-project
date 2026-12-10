@@ -57,7 +57,7 @@
       tabs: byId("tabs"), title: byId("videoTitle"), meta: byId("videoMeta"),
       player: byId("player"), shield: byId("shield"), chip: byId("readingChip"), loadingChip: byId("loadingChip"), poster: byId("posterCover"),
       fallback: byId("fallback"), fallbackText: byId("fallbackText"),
-      onlineLink: byId("onlineLink"), youtubeLink: byId("youtubeLink"),
+      onlineLink: byId("onlineLink"), youtubeLink: byId("youtubeLink"), retryBtn: byId("retryBtn"),
       timeline: byId("timeline"), rail: byId("rail"), loaded: byId("loaded"), progress: byId("progress"),
       marks: byId("marks"), tip: byId("tip"), clock: byId("clock"),
       playIcon: byId("playIcon"), muteIcon: byId("muteIcon"),
@@ -494,23 +494,29 @@
     if (App.CONFIG.SITE_URL) el.onlineLink.href = App.CONFIG.SITE_URL + location.hash;
   }
 
-  function showFallback(reason) {
+  function showFallback() {
     const fromDisk = location.protocol === "file:";
     el.player.classList.add("unavailable");
     el.shield.hidden = true;
     el.fallbackText.textContent = fromDisk
       ? "YouTube does not allow embedded playback on a page opened as a local file."
-      : "The YouTube player could not be loaded. Check your internet connection.";
+      : "The YouTube player could not be loaded after several attempts. Check the connection and try again.";
     el.onlineLink.hidden = !(fromDisk && App.CONFIG.SITE_URL);
+    el.retryBtn.hidden = fromDisk;   // from disk YouTube will always refuse
     el.fallback.hidden = false;
     updateExternalLinks();
-    console.warn(`YouTube player unavailable (${reason})`);
   }
 
   // ---------- controls and keyboard ----------
 
   function bindControls() {
     byId("playBtn").addEventListener("click", togglePlayback);
+    el.retryBtn.addEventListener("click", () => {
+      el.fallback.hidden = true;
+      el.player.classList.remove("unavailable");
+      el.shield.hidden = false;
+      player.retry();
+    });
     el.shield.addEventListener("click", togglePlayback);
     byId("prevBtn").addEventListener("click", () => step(-1));
     byId("nextBtn").addEventListener("click", () => step(1));
