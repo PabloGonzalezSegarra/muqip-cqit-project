@@ -35,6 +35,7 @@
   const MAX_RECOVERIES = 4;              // rebuilds per video before giving up
   const RECOVERY_DELAYS_MS = [1000, 2500, 5000, 8000];
   const POLL_INTERVAL_MS = 250;
+  const DEFAULT_VOLUME = 50;             // 0-100; the page starts at half volume
 
   // YT.PlayerState values, copied so they can be used before the API loads.
   const STATE = Object.freeze({ UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 });
@@ -115,8 +116,8 @@
       this.cursor = 0;         // position while nothing is loaded in the player
       this.pollTimer = null;
       this.isMuted = false;    // tracked here: YouTube's isMuted() lags behind mute()
-      this.volume = 100;       // 0-100, applied once the player is ready
-      this.lastVolume = 100;   // volume restored when unmuting from 0
+      this.volume = DEFAULT_VOLUME;      // 0-100, applied once the player is ready
+      this.lastVolume = DEFAULT_VOLUME;  // volume restored when unmuting from 0
       this.requested = false;  // play was asked for the current video (it may be showing an ad)
       this.playWhenReady = false;
     }
@@ -296,7 +297,7 @@
       if (this.recovering) console.info("[YouTube player] recovered");
       this.recovering = false;
       this.emit("onModeChange", this.passthrough);
-      if (this.volume !== 100 || this.isMuted) this.applyVolume();
+      this.applyVolume();
       // The video may have changed while the player was being created.
       const data = this.player.getVideoData ? this.player.getVideoData() : null;
       if (this.videoId && (!data || data.video_id !== this.videoId)) this.player.cueVideoById(this.videoId);
