@@ -513,11 +513,14 @@
     byId("prevBtn").addEventListener("click", () => step(-1));
     byId("nextBtn").addEventListener("click", () => step(1));
     byId("home").addEventListener("click", () => { pause(); onHome(); });
-    byId("muteBtn").addEventListener("click", () => {
-      const muted = player.toggleMute();
+    const volumeRange = byId("volumeRange");
+    const showSound = (muted) => {
       el.muteIcon.innerHTML = `<path d="${muted ? ICON_PATHS.muted : ICON_PATHS.volume}"/>`;
       el.muteIcon.parentElement.setAttribute("aria-label", muted ? "Unmute" : "Mute");
-    });
+      volumeRange.value = String(player.level);
+    };
+    byId("muteBtn").addEventListener("click", () => showSound(player.toggleMute()));
+    volumeRange.addEventListener("input", () => showSound(player.setVolume(Number(volumeRange.value))));
     byId("fsBtn").addEventListener("click", () => {
       if (document.fullscreenElement) document.exitFullscreen();
       else if (el.player.requestFullscreen) el.player.requestFullscreen();

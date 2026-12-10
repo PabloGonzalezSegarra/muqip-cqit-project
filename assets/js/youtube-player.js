@@ -67,6 +67,8 @@
       this.cursor = 0;         // position while nothing is loaded in the player
       this.pollTimer = null;
       this.isMuted = false;    // tracked here: YouTube's isMuted() lags behind mute()
+      this.volume = 100;       // 0-100, applied once the player is ready
+      this.lastVolume = 100;   // volume restored when unmuting from 0
       this.requested = false;  // play was asked for the current video (it may be showing an ad)
       this.playWhenReady = false;
     }
@@ -183,12 +185,35 @@
       return this.isMuted;
     }
 
+    /** Current volume, 0-1 (0 while muted). */
+    get level() {
+      return this.isMuted ? 0 : this.volume / 100;
+    }
+
     /** Toggles the sound and returns the new muted state. */
     toggleMute() {
       if (!this.ready || !this.available) return this.isMuted;
       this.isMuted = !this.isMuted;
-      if (this.isMuted) this.player.mute(); else this.player.unMute();
+      if (!this.isMuted && this.volume === 0) this.volume = this.lastVolume;
+      this.applyVolume();
       return this.isMuted;
+    }
+
+    /**
+     * Sets the volume (0-1). Moving it above zero also unmutes, like a usual
+     * player. Returns the new muted state.
+     */
+    setVolume(level) {
+      this.volume = Math.round(Math.min(1, Math.max(0, level)) * 100);
+      if (this.volume > 0) this.lastVolume = this.volume;
+      this.isMuted = this.volume === 0;
+      if (this.ready && this.available) this.applyVolume();
+      return this.isMuted;
+    }
+
+    applyVolume() {
+      this.player.setVolume(this.volume);
+      if (this.isMuted) this.player.mute(); else this.player.unMute();
     }
 
     // ---------- internals ----------
@@ -201,6 +226,7 @@
 
     handleReady() {
       this.ready = true;
+      if (this.volume !== 100 || this.isMuted) this.applyVolume();
       // The video may have changed while the player was being created.
       const data = this.player.getVideoData ? this.player.getVideoData() : null;
       if (this.videoId && this.available && (!data || data.video_id !== this.videoId)) this.player.cueVideoById(this.videoId);
