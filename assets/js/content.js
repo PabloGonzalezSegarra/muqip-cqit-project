@@ -86,7 +86,7 @@
       claim: raw.claim.trim(),
       explanation,
       correctPart: text(raw.correctPart),
-      correctPartLabel: text(raw.correctPartLabel) || "Correct part",
+      correctPartLabel: text(raw.correctPartLabel) || "A more accurate statement",
       figures,
       sources: Array.isArray(raw.sources) ? raw.sources.filter(isText) : [],
     });
