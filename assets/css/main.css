@@ -111,7 +111,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   position: relative;
   display: grid; grid-template-columns: 56px 220px 1fr; gap: 28px; align-items: center;
   width: 100%; padding: 22px 8px; text-align: left;
-  background: none; border: 0; border-bottom: 1px solid var(--rule);
+  border: 0;
+  /* row separator starts after the marker column so it does not cut the path */
+  background: linear-gradient(var(--rule), var(--rule)) no-repeat right bottom / calc(100% - 92px) 1px;
 }
 /* the route: numbered markers joined by a dashed line, one step per video */
 .video-row .step-marker {
