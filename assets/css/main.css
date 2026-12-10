@@ -316,6 +316,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* explanation text written in videos.js (paragraphs, lists, figures, formulas) */
 .rich { font: 400 18.5px/1.7 var(--serif); color: var(--ink); }
+.rich a { color: inherit; text-decoration-color: var(--ink-3); text-underline-offset: 3px; }
+.rich a:hover { text-decoration-color: var(--ink); }
 .rich p + p, .rich p + ul, .rich ul + p, .rich figure + p, .rich p + figure { margin-top: 14px; }
 .rich ul { margin: 0; padding-left: 22px; }
 .rich li + li { margin-top: 8px; }

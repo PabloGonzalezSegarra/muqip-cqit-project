@@ -159,26 +159,45 @@
   // Math is left untouched (KaTeX typesets it afterwards); *text* elsewhere is italic.
   const MATH_SPLIT = /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$]+?\$)/;
 
+  // [text](#video/error) or [text](https://...) outside math
+  const LINK = /\[([^\]\n]+)\]\((#[\w/-]+|https?:\/\/[^\s)]+)\)/;
+
+  function appendText(parent, text) {
+    text.split(/\*([^*\n]+)\*/).forEach((piece, j) => {
+      if (!piece) return;
+      if (j % 2) {
+        const em = document.createElement("em");
+        em.textContent = piece;
+        parent.appendChild(em);
+      } else {
+        parent.appendChild(document.createTextNode(piece));
+      }
+    });
+  }
+
   function appendInline(parent, source) {
     source.split(MATH_SPLIT).forEach((part, i) => {
       if (i % 2) { parent.appendChild(document.createTextNode(part)); return; }
-      part.split(/\*([^*\n]+)\*/).forEach((piece, j) => {
-        if (!piece) return;
-        if (j % 2) {
-          const em = document.createElement("em");
-          em.textContent = piece;
-          parent.appendChild(em);
-        } else {
-          parent.appendChild(document.createTextNode(piece));
-        }
-      });
+      let rest = part;
+      let match;
+      while ((match = rest.match(LINK))) {
+        appendText(parent, rest.slice(0, match.index));
+        const a = document.createElement("a");
+        a.href = match[2];
+        a.textContent = match[1];
+        if (!match[2].startsWith("#")) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+        parent.appendChild(a);
+        rest = rest.slice(match.index + match[0].length);
+      }
+      appendText(parent, rest);
     });
   }
 
   /**
    * Fills `container` from the small markup used in videos.js: paragraphs
    * separated by blank lines, "- " lists, [[figure:ID]] blocks (looked up in
-   * `figures`), *italic* and LaTeX. Text is never parsed as HTML.
+   * `figures`), *italic*, [links](#video/error) and LaTeX. Text is never
+   * parsed as HTML.
    */
   function renderRichText(container, source, figures) {
     container.textContent = "";

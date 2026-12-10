@@ -58,7 +58,8 @@ field and includes a template. Nothing else needs to change.
 - **Texts:** `claim` (the quote), `explanation` (why it is wrong),
   `correctPart` (what is right, or how to say it instead, with its heading in
   `correctPartLabel`) and `sources`. In `explanation`, paragraphs are separated by a
-  blank line, lines starting with `- ` form a list and `*text*` is italic.
+  blank line, lines starting with `- ` form a list, `*text*` is italic and
+  `[text](#<youtubeId>/<number>)` links to another error.
 - **Formulas:** LaTeX through KaTeX: `$...$` or `\(...\)` inline and `$$...$$`
   or `\[...\]` as a block. In the file every backslash is written twice, e.g.
   `"$\\hbar/2$"`.

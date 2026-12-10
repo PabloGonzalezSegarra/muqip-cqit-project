@@ -30,7 +30,7 @@
  *   explanation    why it is wrong (required). Paragraphs are separated by a blank
  *                  line ("\n\n"). A paragraph whose lines start with "- " is a list.
  *                  A paragraph "[[figure:ID]]" shows the figure ID from "figures".
- *                  *text* is italic.
+ *                  *text* is italic and [text](#<youtubeId>/<number>) links to another error.
  *   correctPart    the correct version or the part that is right (optional)
  *   correctPartLabel  heading for it (optional, default "Correct part")
  *   figures        { ID: { "src": "assets/img/figuras/...svg", "alt": "description" } } (optional)
@@ -271,6 +271,84 @@ window.App.VIDEOS = [
         "sources": [
           "R. de Wolf, Quantum Computing: Lecture Notes, §17.1 and Exercise 18.7 (no-signalling); §1.5 (teleportation). arXiv:1907.09415",
           "M. M. Wilde, Quantum Information Theory, 2nd ed., Cambridge University Press, 2017, §6.2.4 (teleportation)."
+        ]
+      }
+    ]
+  },
+  {
+    "youtubeId": "bkUjjTwluQI",
+    "title": "Física cuántica: los conceptos básicos en 25 minutos | QuantumFracture",
+    "shortTitle": "QuantumFracture",
+    "language": "ES",
+    "duration": 1562,
+    "speaker": {
+      "name": "José Luis Crespo",
+      "credentials": "graduate in physics (Autonomous University of Madrid). Science communicator, creator of the YouTube channel QuantumFracture, the first Spanish science outreach channel to reach one million subscribers (2018). Makes videos about the research of the Instituto de Física Teórica (IFT UAM-CSIC). Awarded the Premio de Divulgación Científica del Centro Nacional de Física de Partículas, Astropartículas y Nuclear (CPAN, 2014)",
+      "sources": [
+        {
+          "label": "Wikipedia",
+          "url": "https://es.wikipedia.org/wiki/Jos%C3%A9_Luis_Crespo_Cepeda"
+        }
+      ]
+    },
+    "errors": [
+      {
+        "number": 1,
+        "category": "T2",
+        "severity": "core",
+        "title": "Incorrect definition of superposition",
+        "intervals": [
+          {
+            "start": 568,
+            "end": 572
+          }
+        ],
+        "claim": "Superposiciones. Dos valores contradictorios ocurriendo a la vez.",
+        "explanation": "The phrase defines superposition as two mutually exclusive measurement outcomes occurring simultaneously. This is incorrect. Mathematically, a superposition is a single quantum state expressed as a linear combination of two or more states in a chosen basis. For example, \\(\\ket{+}=(\\ket{0}+\\ket{1})/\\sqrt{2}\\) contains both \\(\\ket{0}\\) and \\(\\ket{1}\\) as components, but measuring it in the computational basis yields only one outcome per run, either \\(0\\) or \\(1\\), each with probability \\(1/2\\).",
+        "correctPart": "A superposition is a quantum state expressed as a linear combination of two or more states in a chosen basis.",
+        "sources": [
+          "Master's degree in Quantum Information and Photonics, Quantum Photonics course, UD2: Field Quantization."
+        ]
+      },
+      {
+        "number": 2,
+        "category": "T2",
+        "severity": "core",
+        "title": "Incorrect definition of indistinguishability",
+        "intervals": [
+          {
+            "start": 1147,
+            "end": 1170
+          }
+        ],
+        "claim": "Si tienes dos electrones, esas superposiciones se solapan, y al final no sabes donde esta uno y donde esta el otro, para saberlo habría que violar el principio de incertidumbre, lo que es imposible, por ende ambos son indistingibles.",
+        "explanation": "The uncertainty principle has nothing to do with the indistinguishability of particles, that depends on the spatial overlap of their wave functions. If the wave functions overlap, labels cannot be assigned uniquely to one of them. If they do not overlap, the electrons can be labelled by their locations, for example as Up and Down.\n\n[[figure:scattering]]\n\nFor example, consider two electrons with the same spin, emitted by different sources and labelled as before.\n\nTheir wave functions overlap in the scattering region, so after the scattering region it cannot be known which electron followed each path. Thus the outgoing state is expressed as an antisymmetric superposition of the two possible assignments: \\[ \\ket{\\Psi_{\\mathrm{out}}} = \\frac{1}{\\sqrt{2}} \\left(\\ket{Up}_1\\ket{Down}_2 - \\ket{Down}_1\\ket{Up}_2\\right). \\]",
+        "correctPart": "Even if the uncertainty principle could be violated, measuring the electrons' positions and momenta exactly would still not allow the electrons to be labelled. When their wave functions overlap the electrons are indistinguishable.",
+        "figures": {
+          "scattering": {
+            "src": "assets/img/figuras/electrones-solapamiento.svg",
+            "alt": "Two electrons, labelled Up and Down, enter a scattering region where their wave functions overlap, and leave through Output 1 and Output 2; after the overlap it cannot be told which electron took which output."
+          }
+        },
+        "sources": [
+          "Bachelor's degree in Physics Engineering, Advanced Quantum Mechanics course, UD5: Identical Particles."
+        ]
+      },
+      {
+        "number": 3,
+        "category": "T4",
+        "severity": "core",
+        "title": "Incorrect description of the quantum teleportation algorithm",
+        "intervals": [
+          {
+            "start": 1354,
+            "end": 1391
+          }
+        ],
+        "claim": "Ya vimos que era posible superponer juntos al gato y al perro de Schrödinger para que se influyan a distancia. Si Alice se queda el gato y Bob al perro pueden usarlos para comunicarse. Pon que Alice tiene otro perro y quiere enviarle a Bob los detalles de su estado cuántico. Si lo pone con el gato y realiza una medida conjunta, el perro de Bob pasará a estar en el mismo estado que el de Alice al instante. Bueno, casi en el mismo estado. Para completar la transformación, Alice debe mandarle a Bob los resultados de su medida por WhatsApp, teléfono o paloma mensajera. Y eso impide superar la velocidad de la luz.",
+        "explanation": "Same error as the one described in [Error 4 of Ángel Ballesteros' video](#eQURHg6nYik/4).",
+        "sources": [
+          "Master's degree in Quantum Information and Photonics, Quantum Computing and Programming course, UD2: Quantum Algorithms and Protocols."
         ]
       }
     ]
