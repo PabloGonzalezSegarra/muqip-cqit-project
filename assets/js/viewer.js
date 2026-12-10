@@ -439,7 +439,6 @@
         <div class="rich explanation"></div>
       </section>
       ${error.correctPart ? `<section class="right"><h3 class="section-label"></h3><div class="rich correct-part"></div></section>` : ""}
-      ${error.checkedIn ? `<div class="checked-in"><h3 class="section-label">Where this was checked</h3><div class="rich checked-text"></div></div>` : ""}
       ${error.sources.length ? `<details class="sources"><summary>References (${error.sources.length})</summary>${sourcesListHtml(error.sources)}</details>` : ""}
       <div class="panel-actions">
         ${error.intervals.map((_, k) => `<button class="btn" type="button" data-fragment="${k}">${icon("play")} ${several ? `Play clip ${k + 1}` : "Play the clip"}</button>`).join("")}
@@ -454,7 +453,6 @@
       body.querySelector(".right .section-label").textContent = error.correctPartLabel;
       renderRichText(body.querySelector(".correct-part"), error.correctPart, error.figures);
     }
-    if (error.checkedIn) renderRichText(body.querySelector(".checked-text"), error.checkedIn, {});
 
     body.querySelectorAll('[data-action="prev"]').forEach((b) => b.addEventListener("click", () => step(-1)));
     body.querySelectorAll('[data-action="next"]').forEach((b) => b.addEventListener("click", () => step(1)));

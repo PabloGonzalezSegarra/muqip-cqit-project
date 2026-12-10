@@ -8,7 +8,7 @@
  * - Required per error: category (a known code), at least one interval,
  *   claim and explanation (the old field name "correction" is accepted too).
  * - Optional per error: number, severity, title,
- *   correctPart (+ correctPartLabel), checkedIn, figures and sources.
+ *   correctPart (+ correctPartLabel), figures and sources.
  * - Intervals are sorted; each error also gets start/end (first start, last
  *   end) and errors are sorted by start. Anything malformed is skipped with a
  *   warning in the browser console instead of breaking the page.
@@ -86,7 +86,6 @@
       explanation,
       correctPart: text(raw.correctPart),
       correctPartLabel: text(raw.correctPartLabel) || "Correct part",
-      checkedIn: text(raw.checkedIn),
       figures,
       sources: Array.isArray(raw.sources) ? raw.sources.filter(isText) : [],
     });
