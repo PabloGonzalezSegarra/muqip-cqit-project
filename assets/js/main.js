@@ -36,6 +36,7 @@
       const item = document.createElement("li");
       item.className = "video-row";
       item.innerHTML = `
+          <span class="step-marker" aria-label="Step ${index + 1}">${index + 1}</span>
           <span class="thumb"></span>
           <span>
             <span class="row-title"></span>
@@ -46,8 +47,7 @@
               ${countByCategory(video.errors, categories).map((row) => categoryTag(row.category, true)).join("")}
               ${severitySummary(video.errors)}
             </span>
-          </span>
-          <span class="step label">Video ${index + 1}</span>`;
+          </span>`;
       item.querySelector(".row-title").textContent = video.title;
       item.querySelector(".thumb").style.backgroundImage = `url("${video.poster}")`;
       list.appendChild(item);

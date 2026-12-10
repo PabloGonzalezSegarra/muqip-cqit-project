@@ -105,14 +105,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .landing-start { display: flex; align-items: center; gap: 22px; margin-top: 34px; }
 .btn.big { padding: 16px 26px; font-size: 18px; }
 .route-title { margin-top: 64px; font-size: 26px; font-weight: 500; }
-.video-row .step { white-space: nowrap; }
 .player-note { margin-top: 8px; font-size: 14.5px; color: var(--ink-3); }
 .video-list { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--ink); }
 .video-row {
-  display: grid; grid-template-columns: 220px 1fr auto; gap: 28px; align-items: center;
+  position: relative;
+  display: grid; grid-template-columns: 56px 220px 1fr; gap: 28px; align-items: center;
   width: 100%; padding: 22px 8px; text-align: left;
   background: none; border: 0; border-bottom: 1px solid var(--rule);
-  transition: background 0.2s;
+}
+/* the route: numbered markers joined by a dashed line, one step per video */
+.video-row .step-marker {
+  position: relative; z-index: 1; justify-self: center;
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  border: 1.5px solid var(--ink); background: var(--paper);
+  font: 500 24px/1 var(--serif-display); color: var(--ink);
+}
+.video-row:first-child .step-marker { background: #2f8a5c; border-color: #2f8a5c; color: #fff; }
+.video-row:not(:last-child)::after {
+  content: ""; position: absolute; left: 36px; top: 50%; height: 100%;
+  border-left: 2px dashed var(--ink-3);
 }
 .video-row .thumb { aspect-ratio: 16 / 9; border-radius: var(--radius); background: var(--stage) center / cover no-repeat; filter: saturate(0.85); transition: filter 0.2s; }
 .video-row .row-title { display: block; font: 500 26px/1.2 var(--serif-display); }
