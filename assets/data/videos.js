@@ -42,7 +42,7 @@
  * Template for a new error:
  *   { "category": "T2", "severity": "core", "title": "Short title",
  *     "intervals": [{ "start": 75, "end": 90 }],
- *     "claim": "Cita del vídeo.", "claimTranslation": "Roughly: the quote in English",
+ *     "claim": "Cita del vídeo.",
  *     "explanation": "Why it is wrong.\n\n[[figure:fig1]]\n\nMore text with $\\lvert\\psi\\rangle$.",
  *     "figures": { "fig1": { "src": "assets/img/figuras/fig1.svg", "alt": "What the figure shows" } },
  *     "correctPart": "What is right." }
