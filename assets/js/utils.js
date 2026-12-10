@@ -11,7 +11,7 @@
   /** Visible label of each severity level. */
   const SEVERITY_LABELS = Object.freeze({
     core: "Error grave",
-    inac: "Inexacto",
+    inac: "Imprecisión",
     minor: "Menor",
   });
 
@@ -19,7 +19,10 @@
   const LANGUAGE_NAMES = Object.freeze({ ES: "En español", EN: "En inglés" });
 
   /** Short labels for tight spaces (error index). */
-  const SEVERITY_SHORT = Object.freeze({ core: "Grave", inac: "Inexacto", minor: "Menor" });
+  const SEVERITY_SHORT = Object.freeze({ core: "Grave", inac: "Imprecisión", minor: "Menor" });
+
+  /** Plural phrases for counts ("2 errores graves"). */
+  const SEVERITY_PLURAL = Object.freeze({ core: ["error grave", "errores graves"], inac: ["imprecisión", "imprecisiones"], minor: ["error menor", "errores menores"] });
 
   const HTML_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
@@ -97,11 +100,97 @@
     }
   }
 
-  /** { core, inac, minor } counts for a list of errors. */
+  /** { core, inac, minor } counts for a list of errors (errors without severity are not counted). */
   function countBySeverity(errors) {
     const counts = { core: 0, inac: 0, minor: 0 };
-    errors.forEach((e) => { counts[e.severity] += 1; });
+    errors.forEach((e) => { if (e.severity) counts[e.severity] += 1; });
     return counts;
+  }
+
+  /** "3 errores graves, 1 imprecisión" for the severities present, or "". */
+  function severitySummary(errors) {
+    const counts = countBySeverity(errors);
+    return Object.keys(counts).filter((k) => counts[k])
+      .map((k) => `<span class="sev ${k}">${counts[k]} ${SEVERITY_PLURAL[k][counts[k] === 1 ? 0 : 1]}</span>`).join("");
+  }
+
+  /** Category codes present in a list of errors, in category order, with counts. */
+  function countByCategory(errors, categories) {
+    return Object.keys(categories)
+      .map((code) => ({ category: categories[code], count: errors.filter((e) => e.category === code).length }))
+      .filter((row) => row.count);
+  }
+
+  /** Category label: coloured code box plus the name (or the code alone when short). */
+  function categoryTag(category, short) {
+    const style = `style="--cat:${escapeHtml(category.color)}"`;
+    const title = escapeHtml(category.original ? `${category.name} (${category.original})` : category.name);
+    return short
+      ? `<span class="cat-tag short" ${style} title="${title}"><b>${escapeHtml(category.code)}</b></span>`
+      : `<span class="cat-tag" ${style} title="${title}"><b>${escapeHtml(category.code)}</b>${escapeHtml(category.name)}</span>`;
+  }
+
+  // ---------- rich text (explanations) ----------
+
+  // Math is left untouched (KaTeX typesets it afterwards); *text* elsewhere is italic.
+  const MATH_SPLIT = /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$]+?\$)/;
+
+  function appendInline(parent, source) {
+    source.split(MATH_SPLIT).forEach((part, i) => {
+      if (i % 2) { parent.appendChild(document.createTextNode(part)); return; }
+      part.split(/\*([^*\n]+)\*/).forEach((piece, j) => {
+        if (!piece) return;
+        if (j % 2) {
+          const em = document.createElement("em");
+          em.textContent = piece;
+          parent.appendChild(em);
+        } else {
+          parent.appendChild(document.createTextNode(piece));
+        }
+      });
+    });
+  }
+
+  /**
+   * Fills `container` from the small markup used in videos.js: paragraphs
+   * separated by blank lines, "- " lists, [[figure:ID]] blocks (looked up in
+   * `figures`), *italic* and LaTeX. Text is never parsed as HTML.
+   */
+  function renderRichText(container, source, figures) {
+    container.textContent = "";
+    String(source || "").split(/\n\s*\n/).forEach((rawBlock) => {
+      const block = rawBlock.trim();
+      if (!block) return;
+      const figureMatch = block.match(/^\[\[figure:([\w-]+)\]\]$/);
+      if (figureMatch) {
+        const figure = figures && figures[figureMatch[1]];
+        if (!figure) return;
+        const wrap = document.createElement("figure");
+        wrap.className = "figure";
+        const img = document.createElement("img");
+        img.src = figure.src;
+        img.alt = figure.alt;
+        img.decoding = "async";
+        wrap.appendChild(img);
+        container.appendChild(wrap);
+        return;
+      }
+      const lines = block.split("\n");
+      if (lines.every((line) => /^\s*-\s+/.test(line))) {
+        const list = document.createElement("ul");
+        lines.forEach((line) => {
+          const item = document.createElement("li");
+          appendInline(item, line.replace(/^\s*-\s+/, ""));
+          list.appendChild(item);
+        });
+        container.appendChild(list);
+        return;
+      }
+      const paragraph = document.createElement("p");
+      appendInline(paragraph, block.replace(/\s*\n\s*/g, " "));
+      container.appendChild(paragraph);
+    });
+    renderMath(container);
   }
 
   /** Inline SVG icons (24x24 viewBox). */
@@ -121,6 +210,7 @@
 
   App.utils = Object.freeze({
     SEVERITY_LABELS, SEVERITY_SHORT, LANGUAGE_NAMES, byId, formatTime, escapeHtml, youtubeUrl,
-    sourcesListHtml, renderMath, countBySeverity, ICON_PATHS, icon,
+    sourcesListHtml, renderMath, renderRichText, countBySeverity, severitySummary,
+    countByCategory, categoryTag, ICON_PATHS, icon,
   });
 })(window.App = window.App || {});

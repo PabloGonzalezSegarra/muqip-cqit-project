@@ -6,8 +6,8 @@
 (function (App) {
   "use strict";
 
-  const { byId, countBySeverity, formatTime, escapeHtml, LANGUAGE_NAMES } = App.utils;
-  const videos = App.content.prepareVideos(App.VIDEOS);
+  const { byId, formatTime, escapeHtml, LANGUAGE_NAMES, severitySummary, countByCategory, categoryTag } = App.utils;
+  const { categories, videos } = App.content.prepare(App.CATEGORIES, App.VIDEOS);
   const landing = byId("landing");
   const app = byId("app");
 
@@ -33,7 +33,6 @@
   function buildLanding() {
     const list = byId("videoList");
     videos.forEach((video, index) => {
-      const counts = countBySeverity(video.errors);
       const item = document.createElement("li");
       item.className = "video-row";
       item.innerHTML = `
@@ -43,7 +42,9 @@
             <span class="meta">
               ${video.language ? `<span class="label">${LANGUAGE_NAMES[video.language] || escapeHtml(video.language)}</span>` : ""}
               ${video.duration ? `<span class="label">${formatTime(video.duration)}</span>` : ""}
-              <span class="sev core">${counts.core} graves</span><span class="sev inac">${counts.inac} inexactos</span><span class="sev minor">${counts.minor} menores</span>
+              <span class="label">${video.errors.length} ${video.errors.length === 1 ? "error" : "errores"}</span>
+              ${countByCategory(video.errors, categories).map((row) => categoryTag(row.category, true)).join("")}
+              ${severitySummary(video.errors)}
             </span>
           </span>
           <span class="step label">Vídeo ${index + 1}</span>`;
@@ -51,6 +52,10 @@
       item.querySelector(".thumb").style.backgroundImage = `url("${video.poster}")`;
       list.appendChild(item);
     });
+    // Category key: every category, with the professor's original wording.
+    byId("categoryKey").innerHTML = Object.values(categories)
+      .map((c) => `<li>${categoryTag(c)}${c.original ? `<span class="original">${escapeHtml(c.original)}</span>` : ""}</li>`).join("");
+
     // The tour runs from start to finish: first video, with the tutorial.
     byId("startBtn").addEventListener("click", () => showViewer(0, undefined, { tour: true }));
   }
@@ -62,7 +67,7 @@
     return index < 0 ? null : { index, errorNumber: number ? Number(number) : undefined };
   }
 
-  App.viewer.init(videos, { onHome: showLanding });
+  App.viewer.init(videos, { onHome: showLanding, categories });
   App.tour.init();
   buildLanding();
   if (!videos.length) {

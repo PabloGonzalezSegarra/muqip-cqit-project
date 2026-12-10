@@ -22,7 +22,7 @@ index.html              la web
 assets/
   css/main.css          estilos
   data/videos.js        contenido: vídeos, errores, correcciones y fuentes
-  img/                  carteles de los vídeos e icono
+  img/                  icono; figuras/ con las figuras de las explicaciones
   js/
     config.js           ajustes (dirección pública de la web)
     utils.js            utilidades comunes
@@ -37,18 +37,33 @@ Sin dependencias ni paso de compilación: son archivos estáticos. Los scripts
 son clásicos (no módulos ES) para que la página también funcione abierta desde
 disco, y se cargan en orden al final de `index.html`.
 
-## Añadir o quitar vídeos
+## Añadir o quitar vídeos y errores
 
-Todo el contenido está en `assets/data/videos.js`; no hay que tocar nada más.
+Todo el contenido está en `assets/data/videos.js`; la cabecera del archivo
+documenta cada campo e incluye una plantilla. No hay que tocar nada más.
 
-- **Añadir:** copia la plantilla de la cabecera del archivo al final de la
-  lista y rellena `youtubeId`, `title` y los errores. El recorrido sigue el
-  orden de la lista. Lo demás es opcional: sin `poster` se usa la miniatura
-  de YouTube y sin `duration` la barra se dibuja cuando carga el vídeo.
-- **Quitar:** borra el objeto del vídeo de la lista.
-- **Fórmulas:** la afirmación y la corrección admiten LaTeX, que se muestra
-  con KaTeX: `$...$` dentro del texto y `$$...$$` en bloque. En el archivo
-  cada barra invertida va doble, por ejemplo `"$\\hbar/2$"`.
+- **Vídeos:** se añaden al final de `VIDEOS` (el recorrido sigue ese orden)
+  o se borran. Obligatorios: `youtubeId`, `title` y los errores. Sin `poster`
+  se usa la miniatura de YouTube; sin `duration`, la barra se dibuja cuando
+  YouTube da la duración.
+- **Tipos de error:** `CATEGORIES` define cada tipo (código, nombre, texto
+  original y color). Cada error lleva su `category`; la gravedad
+  (`severity`: error grave o imprecisión) es opcional.
+- **Intervalos:** `intervals` admite uno o varios tramos del vídeo; cada tramo
+  es una marca en la barra y la pausa guiada se detiene al final de cada uno.
+- **Textos:** `claim` (cita), `claimTranslation` (traducción aproximada),
+  `explanation` (por qué es incorrecto), `correctPart` (lo que sí es correcto
+  o cómo decirlo bien, con su rótulo en `correctPartLabel`), `checkedIn` y
+  `sources`. En `explanation` los párrafos se separan con una línea en blanco,
+  las líneas que empiezan por `- ` forman una lista y `*texto*` va en cursiva.
+- **Fórmulas:** LaTeX con KaTeX: `$...$` o `\(...\)` dentro del texto y
+  `$$...$$` o `\[...\]` en bloque. En el archivo cada barra invertida va
+  doble, por ejemplo `"$\\hbar/2$"`.
+- **Figuras:** se guardan como SVG en `assets/img/figuras/` y se colocan con
+  un párrafo `[[figure:ID]]` en la explicación; `figures` asocia cada ID con
+  su archivo y su texto alternativo. Una figura TikZ se convierte compilándola
+  con la clase `standalone` (`pdflatex`) y pasando el PDF a SVG con
+  `pdftocairo -svg`.
 - **Comprobar:** abre la web y mira la consola del navegador; si algún dato
   está mal, aparece un aviso `[videos.js]` y ese vídeo o error se omite en
   lugar de romper la página.

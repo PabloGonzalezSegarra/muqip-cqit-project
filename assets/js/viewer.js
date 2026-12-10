@@ -5,10 +5,12 @@
  * Flow:
  *  - With no error selected, the panel introduces the video.
  *  - Selecting an error (index, timeline mark, arrows, N/P keys) shows its
- *    claim and correction in the panel and moves the video to just before it.
- *  - While the video plays, entering an error interval selects it.
+ *    category, the quote, why it is wrong and what is right in the panel, and
+ *    moves the video to just before it.
+ *  - An error may span several intervals of the video; each one is a mark on
+ *    the timeline. While the video plays, entering an interval selects its error.
  *  - Guided mode ("Pausar en cada error"): when playback reaches the end of an
- *    error, the video pauses so the correction can be read; "Continuar"
+ *    interval, the video pauses so the correction can be read; "Continuar"
  *    resumes and "Siguiente error" plays the next fragment.
  *  - If YouTube cannot play inside the page, every play action opens the
  *    video on YouTube at the right second instead.
@@ -16,12 +18,15 @@
 (function (App) {
   "use strict";
 
-  const { byId, formatTime, escapeHtml, SEVERITY_LABELS, SEVERITY_SHORT, LANGUAGE_NAMES, countBySeverity, sourcesListHtml, renderMath, youtubeUrl, icon, ICON_PATHS } = App.utils;
+  const {
+    byId, formatTime, escapeHtml, SEVERITY_LABELS, SEVERITY_SHORT, LANGUAGE_NAMES, severitySummary,
+    countByCategory, categoryTag, sourcesListHtml, renderMath, renderRichText, youtubeUrl, icon, ICON_PATHS,
+  } = App.utils;
 
   const PREROLL_SECONDS = 2;        // fragments start a little before the claim
   const KEY_SEEK_SECONDS = 5;
-  const SEEK_AWAY_MARGIN = 2;
-  const LOADING_NOTICE_MS = 1500;   // how long YouTube may load silently before we say so       // leaving an interval by this much cancels its guided pause
+  const SEEK_AWAY_MARGIN = 2;       // leaving an interval by this much cancels its guided pause
+  const LOADING_NOTICE_MS = 1500;   // how long YouTube may load silently before we say so
   const LANE = { height: 10, stackedHeight: 7, gap: 2, top: 6 };
 
   const state = {
@@ -29,10 +34,11 @@
     index: -1,           // index of the current video
     video: null,
     current: null,       // selected error
+    categories: {},
     lastActive: null,    // number of the error under the playhead in the last update
     guided: true,
-    pauseTarget: null,   // error whose end will pause playback (guided mode)
-    lastPaused: null,    // number of the error that already paused, so it doesn't pause twice
+    pauseTarget: null,   // { error, interval } whose end will pause playback (guided mode)
+    lastPaused: null,    // "number:interval" that already paused, so it doesn't pause twice
     readingPause: null,  // number of the error the video is paused for
     marksPending: false, // timeline waits for the video length
   };
@@ -45,6 +51,7 @@
 
   function init(videos, options) {
     state.videos = videos;
+    state.categories = (options && options.categories) || {};
     if (options && options.onHome) onHome = options.onHome;
     el = {
       tabs: byId("tabs"), title: byId("videoTitle"), meta: byId("videoMeta"),
@@ -97,12 +104,12 @@
       Object.assign(state, { current: null, lastActive: null, pauseTarget: null, lastPaused: null, readingPause: null });
       [...el.tabs.children].forEach((button, i) => button.setAttribute("aria-current", String(i === index)));
       el.title.textContent = video.title;
-      const counts = countBySeverity(video.errors);
       el.meta.innerHTML =
         `<span class="label">Vídeo ${index + 1} de ${state.videos.length}</span>` +
         (video.language ? `<span class="label">${LANGUAGE_NAMES[video.language] || escapeHtml(video.language)}</span>` : "") +
         (video.duration ? `<span class="label">${formatTime(video.duration)}</span>` : "") +
-        `<span class="sev core">${counts.core} graves</span><span class="sev inac">${counts.inac} inexactos</span><span class="sev minor">${counts.minor} menores</span>`;
+        countByCategory(video.errors, state.categories).map((row) => categoryTag(row.category, true)).join("") +
+        severitySummary(video.errors);
       player.load(video.youtubeId, video.duration);
       el.player.classList.remove("started");
       el.poster.style.backgroundImage = `url("${video.poster}")`;
@@ -130,19 +137,25 @@
     state.current = error;
     if (state.readingPause !== error.number) state.readingPause = null;
     if (opts.play) playFragment(error);
-    else if (opts.seek) player.seek(error.start - PREROLL_SECONDS);
+    else if (opts.seek) player.seek(error.intervals[0].start - PREROLL_SECONDS);
     if (changed) renderPanel(); else renderReadingNote();
     markCurrent();
     syncHash();
   }
 
-  /** Plays an error's fragment from a little before it starts. */
-  function playFragment(error) {
-    if (!player.available) { openOnYouTube(error.start - PREROLL_SECONDS); return; }
+  /** Plays one interval of an error (the first by default) from a little before it starts. */
+  function playFragment(error, intervalIndex) {
+    const interval = error.intervals[intervalIndex || 0];
+    if (!player.available) { openOnYouTube(interval.start - PREROLL_SECONDS); return; }
     state.lastPaused = null;
     state.pauseTarget = null;
-    player.seek(error.start - PREROLL_SECONDS);
+    player.seek(interval.start - PREROLL_SECONDS);
     player.play();
+  }
+
+  /** The interval of `error` that contains `time`, or null. */
+  function intervalAt(error, time) {
+    return error.intervals.find((i) => time >= i.start && time <= i.end) || null;
   }
 
   /** The error after (direction 1) or before (-1) the current one, or the playhead. */
@@ -213,7 +226,7 @@
     if (state.marksPending && duration) { buildMarks(); markCurrent(); }
 
     // The error under the playhead (the latest-starting one if they overlap).
-    const active = state.video.errors.filter((e) => time >= e.start && time <= e.end).pop() || null;
+    const active = state.video.errors.filter((e) => intervalAt(e, time)).pop() || null;
     if (active && player.playing && active.number !== state.lastActive && active !== state.current) select(active);
     state.lastActive = active ? active.number : null;
     markPlaying(active);
@@ -221,37 +234,43 @@
     if (player.playing) guidedPause(time, active);
   }
 
-  /** Guided mode: pauses at the end of the error being played. */
+  /** Guided mode: pauses at the end of the interval being played. */
   function guidedPause(time, active) {
     if (!state.guided) { state.pauseTarget = null; return; }
-    if (active && active !== state.pauseTarget && active.number !== state.lastPaused) state.pauseTarget = active;
+    if (active) {
+      const interval = intervalAt(active, time);
+      const key = `${active.number}:${active.intervals.indexOf(interval)}`;
+      const current = state.pauseTarget;
+      if ((!current || current.interval !== interval) && key !== state.lastPaused) state.pauseTarget = { error: active, interval, key };
+    }
     const target = state.pauseTarget;
     if (!target) return;
-    if (time < target.start - PREROLL_SECONDS - SEEK_AWAY_MARGIN || time > target.end + SEEK_AWAY_MARGIN) {
+    if (time < target.interval.start - PREROLL_SECONDS - SEEK_AWAY_MARGIN || time > target.interval.end + SEEK_AWAY_MARGIN) {
       state.pauseTarget = null;   // the user jumped elsewhere
       return;
     }
-    if (time < target.end) return;
+    if (time < target.interval.end) return;
 
     player.pause();
     state.pauseTarget = null;
-    if (state.current !== target) select(target);
-    state.lastPaused = target.number;
-    state.readingPause = target.number;
+    if (state.current !== target.error) select(target.error);
+    state.lastPaused = target.key;
+    state.readingPause = target.error.number;
     renderReadingNote();
-    const correction = el.panel.querySelector(".fixed");
-    if (correction) {
-      correction.classList.remove("emphasis");
-      void correction.offsetWidth;   // restart the animation
-      correction.classList.add("emphasis");
+    const explanation = el.panel.querySelector(".fixed");
+    if (explanation) {
+      explanation.classList.remove("emphasis");
+      void explanation.offsetWidth;   // restart the animation
+      explanation.classList.add("emphasis");
     }
   }
 
   // ---------- timeline ----------
 
   /**
-   * Draws the error marks. Needs the video length: from the data file, or
-   * from YouTube once it reports it (update() calls this again then).
+   * Draws one mark per error interval, coloured by category. Needs the video
+   * length: from the data file, or from YouTube once it reports it (update()
+   * calls this again then).
    */
   function buildMarks() {
     const { errors } = state.video;
@@ -259,31 +278,36 @@
     el.marks.innerHTML = "";
     state.marksPending = !duration;
     if (!duration) return;
-    // Greedy lanes so overlapping intervals don't hide each other (errors are sorted by start).
+    const spans = errors.flatMap((error, i) => error.intervals.map((interval) => ({ error, i, interval })))
+      .sort((a, b) => a.interval.start - b.interval.start);
+    // Greedy lanes so overlapping intervals don't hide each other.
     const laneEnds = [];
-    const lanes = errors.map((error) => {
-      let lane = laneEnds.findIndex((end) => error.start >= end);
+    spans.forEach((span) => {
+      let lane = laneEnds.findIndex((end) => span.interval.start >= end);
       if (lane < 0) { lane = laneEnds.length; laneEnds.push(0); }
-      laneEnds[lane] = error.end;
-      return lane;
+      laneEnds[lane] = span.interval.end;
+      span.lane = lane;
     });
     const height = laneEnds.length > 1 ? LANE.stackedHeight : LANE.height;
     el.timeline.style.height = `${LANE.top + laneEnds.length * (height + LANE.gap) + 18}px`;
 
-    errors.forEach((error, i) => {
+    spans.forEach(({ error, i, interval, lane }) => {
+      const category = state.categories[error.category];
+      const label = `Error ${i + 1} (${error.category}${error.severity ? `, ${SEVERITY_LABELS[error.severity].toLowerCase()}` : ""}), en ${formatTime(interval.start)}`;
       const mark = document.createElement("button");
       mark.type = "button";
-      mark.className = `mark ${error.severity}`;
+      mark.className = "mark";
       mark.dataset.number = error.number;
-      mark.setAttribute("aria-label", `Error ${i + 1}: ${SEVERITY_LABELS[error.severity]}, ${formatTime(error.start)}`);
+      mark.setAttribute("aria-label", label);
+      mark.style.setProperty("--cat", category.color);
       Object.assign(mark.style, {
-        top: `${LANE.top + lanes[i] * (height + LANE.gap)}px`,
+        top: `${LANE.top + lane * (height + LANE.gap)}px`,
         height: `${height}px`,
-        left: `${(error.start / duration) * 100}%`,
-        width: `${((error.end - error.start) / duration) * 100}%`,
+        left: `${(interval.start / duration) * 100}%`,
+        width: `${((interval.end - interval.start) / duration) * 100}%`,
       });
-      mark.addEventListener("click", (event) => { event.stopPropagation(); select(error, { seek: true }); });
-      mark.addEventListener("mouseenter", () => showTip(error.start / duration, `Error ${i + 1}, en ${formatTime(error.start)}: ${error.claim}`));
+      mark.addEventListener("click", (event) => { event.stopPropagation(); select(error); player.seek(interval.start - PREROLL_SECONDS); });
+      mark.addEventListener("mouseenter", () => showTip(interval.start / duration, `${label}: ${error.title || error.claim}`));
       mark.addEventListener("mouseleave", hideTip);
       el.marks.appendChild(mark);
     });
@@ -325,10 +349,10 @@
       item.innerHTML = `<button class="index-item" type="button" data-number="${error.number}">
           <span class="n">${i + 1}</span>
           <span class="time-code">${formatTime(error.start)}</span>
-          <span class="sev ${error.severity}">${SEVERITY_SHORT[error.severity]}</span>
-          <span class="claim-line"></span>
+          ${categoryTag(state.categories[error.category], true)}
+          <span class="claim-line">${error.severity ? `<span class="sev ${error.severity}">${SEVERITY_SHORT[error.severity]}</span> ` : ""}<span class="line-text"></span></span>
         </button>`;
-      item.querySelector(".claim-line").textContent = error.claim;
+      item.querySelector(".line-text").textContent = error.title || error.claim;
       renderMath(item.querySelector(".claim-line"));
       item.firstElementChild.addEventListener("click", () => select(error, { seek: true }));
       el.index.appendChild(item);
@@ -357,17 +381,17 @@
 
   function introView() {
     const { errors } = state.video;
-    const counts = countBySeverity(errors);
+    const rows = countByCategory(errors, state.categories);
+    const severities = severitySummary(errors);
     const body = document.createElement("div");
     body.className = "panel-body panel-intro";
     body.innerHTML = `
-      <h2>${errors.length} errores en este vídeo</h2>
+      <h2>${errors.length} ${errors.length === 1 ? "error" : "errores"} en este vídeo</h2>
       <table class="sev-table">
-        <tr><td><span class="sev core">Graves</span></td><td>${counts.core}</td><td>La física está mal en un concepto central.</td></tr>
-        <tr><td><span class="sev inac">Inexactos</span></td><td>${counts.inac}</td><td>Errores de hecho, históricos o verdades a medias.</td></tr>
-        <tr><td><span class="sev minor">Menores</span></td><td>${counts.minor}</td><td>Expresiones imprecisas o simplificaciones.</td></tr>
+        ${rows.map((row) => `<tr><td>${categoryTag(row.category)}</td><td>${row.count}</td></tr>`).join("")}
       </table>
-      <p>Reproduce el vídeo: cuando llegue a una afirmación incorrecta, aquí aparecerá lo que se dice y la corrección.</p>
+      ${severities ? `<p class="intro-sev">Gravedad indicada: ${severities}</p>` : ""}
+      <p>Reproduce el vídeo: cuando llegue a una afirmación incorrecta, aquí aparecerá lo que se dice y por qué es incorrecto.</p>
       <p>Con «Pausar en cada error» activado, el vídeo se detiene al final de cada fragmento para leer la corrección con calma.</p>
       ${errors.length ? `<div class="panel-actions"><button class="btn primary advance" type="button" data-action="first">${icon("play")} Empezar por el primer error</button></div>` : ""}`;
     const first = body.querySelector('[data-action="first"]');
@@ -375,11 +399,17 @@
     return body;
   }
 
+  /** "de 4:18 a 4:35 y de 5:06 a 5:24" */
+  function intervalsLabel(intervals) {
+    return intervals.map((i) => `de <span class="time-code">${formatTime(i.start)}</span> a <span class="time-code">${formatTime(i.end)}</span>`).join(" y ");
+  }
+
   function errorView(error) {
     const errors = state.video.errors;
     const position = errors.indexOf(error);
     const next = errors[position + 1] || null;
     const nextVideo = state.videos[state.index + 1] || null;
+    const several = error.intervals.length > 1;
 
     const body = document.createElement("article");
     body.className = "panel-body";
@@ -387,10 +417,12 @@
       <header class="sheet-head">
         <div>
           <div class="sheet-meta">
-            <span class="sev-tag ${error.severity}">${SEVERITY_SHORT[error.severity]}</span>
-            <span class="label">de <span class="time-code">${formatTime(error.start)}</span> a <span class="time-code">${formatTime(error.end)}</span></span>
+            ${categoryTag(state.categories[error.category])}
+            ${error.severity ? `<span class="sev-tag ${error.severity}">${SEVERITY_LABELS[error.severity]}</span>` : ""}
           </div>
           <h2 class="count">Error ${position + 1} <small>de ${errors.length}</small></h2>
+          ${error.title ? `<p class="error-title"></p>` : ""}
+          <p class="label error-time">${intervalsLabel(error.intervals)}</p>
         </div>
         <div class="nav">
           <button class="icon-btn" type="button" data-action="prev" aria-label="Error anterior" ${position === 0 ? "disabled" : ""}>${icon("prev")}</button>
@@ -401,25 +433,34 @@
       <section class="said">
         <h3 class="section-label">Lo que dice el vídeo</h3>
         <blockquote class="claim"></blockquote>
+        ${error.claimTranslation ? `<p class="claim-translation"></p>` : ""}
       </section>
       <section class="fixed">
-        <h3 class="section-label">Corrección</h3>
-        <p class="correction-text"></p>
+        <h3 class="section-label">Por qué es incorrecto</h3>
+        <div class="rich explanation"></div>
       </section>
+      ${error.correctPart ? `<section class="right"><h3 class="section-label"></h3><div class="rich correct-part"></div></section>` : ""}
+      ${error.checkedIn ? `<div class="checked-in"><h3 class="section-label">Dónde lo comprobamos</h3><div class="rich checked-text"></div></div>` : ""}
       ${error.sources.length ? `<details class="sources"><summary>Referencias (${error.sources.length})</summary>${sourcesListHtml(error.sources)}</details>` : ""}
       <div class="panel-actions">
-        <button class="btn" type="button" data-action="fragment">${icon("play")} Ver el fragmento</button>
+        ${error.intervals.map((_, k) => `<button class="btn" type="button" data-fragment="${k}">${icon("play")} ${several ? `Ver el fragmento ${k + 1}` : "Ver el fragmento"}</button>`).join("")}
         ${next ? `<button class="btn primary" type="button" data-action="next">Siguiente error</button>`
           : nextVideo ? `<button class="btn primary advance" type="button" data-action="next-video">Siguiente vídeo</button>` : ""}
       </div>`;
+    if (error.title) body.querySelector(".error-title").textContent = error.title;
     body.querySelector(".claim").textContent = error.claim;
-    body.querySelector(".correction-text").textContent = error.correction;
     renderMath(body.querySelector(".claim"));
-    renderMath(body.querySelector(".correction-text"));
+    if (error.claimTranslation) body.querySelector(".claim-translation").textContent = error.claimTranslation;
+    renderRichText(body.querySelector(".explanation"), error.explanation, error.figures);
+    if (error.correctPart) {
+      body.querySelector(".right .section-label").textContent = error.correctPartLabel;
+      renderRichText(body.querySelector(".correct-part"), error.correctPart, error.figures);
+    }
+    if (error.checkedIn) renderRichText(body.querySelector(".checked-text"), error.checkedIn, {});
 
     body.querySelectorAll('[data-action="prev"]').forEach((b) => b.addEventListener("click", () => step(-1)));
     body.querySelectorAll('[data-action="next"]').forEach((b) => b.addEventListener("click", () => step(1)));
-    body.querySelector('[data-action="fragment"]').addEventListener("click", () => playFragment(error));
+    body.querySelectorAll("[data-fragment]").forEach((b) => b.addEventListener("click", () => playFragment(error, Number(b.dataset.fragment))));
     const nextVideoButton = body.querySelector('[data-action="next-video"]');
     if (nextVideoButton) nextVideoButton.addEventListener("click", () => openVideo(state.index + 1));
     return body;
