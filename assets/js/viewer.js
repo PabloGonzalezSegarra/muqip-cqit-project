@@ -20,7 +20,7 @@
 
   const {
     byId, formatTime, escapeHtml, SEVERITY_LABELS, SEVERITY_SHORT, LANGUAGE_NAMES, severitySummary,
-    countByCategory, categoryTag, renderSpeaker, sourcesListHtml, renderMath, renderRichText, youtubeUrl, icon, ICON_PATHS,
+    countByCategory, categoryTag, renderSpeaker, renderPublication, sourcesListHtml, renderMath, renderRichText, youtubeUrl, icon, ICON_PATHS,
   } = App.utils;
 
   const PREROLL_SECONDS = 2;        // fragments start a little before the claim
@@ -104,6 +104,7 @@
       Object.assign(state, { current: null, lastActive: null, pauseTarget: null, lastPaused: null, readingPause: null });
       [...el.tabs.children].forEach((button, i) => button.setAttribute("aria-current", String(i === index)));
       el.title.textContent = video.title;
+      renderPublication(byId("videoPublication"), video.youtubeId);
       el.meta.innerHTML =
         `<span class="label">Video ${index + 1} of ${state.videos.length}</span>` +
         (video.language ? `<span class="label">${LANGUAGE_NAMES[video.language] || escapeHtml(video.language)}</span>` : "") +

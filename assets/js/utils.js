@@ -114,6 +114,18 @@
       .map((k) => `<span class="sev ${k}">${counts[k]} ${SEVERITY_PLURAL[k][counts[k] === 1 ? 0 : 1]}</span>`).join("");
   }
 
+  /** "Publication: youtube.com/watch?v=ID" with the full link, opened in a new tab. */
+  function renderPublication(container, videoId) {
+    const url = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+    container.textContent = "Publication: ";
+    const a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = url.replace("https://www.", "");
+    container.appendChild(a);
+  }
+
   /** Fills a speaker line: bold name, credentials and source links (all as text, never HTML). */
   function renderSpeaker(container, speaker) {
     container.textContent = "";
@@ -254,6 +266,6 @@
   App.utils = Object.freeze({
     SEVERITY_LABELS, SEVERITY_SHORT, LANGUAGE_NAMES, byId, formatTime, escapeHtml, youtubeUrl,
     sourcesListHtml, renderMath, renderRichText, countBySeverity, severitySummary,
-    countByCategory, categoryTag, renderSpeaker, ICON_PATHS, icon,
+    countByCategory, categoryTag, renderSpeaker, renderPublication, ICON_PATHS, icon,
   });
 })(window.App = window.App || {});

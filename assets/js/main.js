@@ -6,7 +6,7 @@
 (function (App) {
   "use strict";
 
-  const { byId, formatTime, escapeHtml, LANGUAGE_NAMES, severitySummary, countByCategory, categoryTag, renderSpeaker } = App.utils;
+  const { byId, formatTime, escapeHtml, LANGUAGE_NAMES, severitySummary, countByCategory, categoryTag, renderSpeaker, renderPublication } = App.utils;
   const { categories, videos } = App.content.prepare(App.CATEGORIES, App.VIDEOS);
   const landing = byId("landing");
   const app = byId("app");
@@ -40,6 +40,7 @@
           <span class="thumb"></span>
           <span>
             <span class="row-title"></span>
+            <span class="publication"></span>
             ${video.speaker ? `<span class="speaker"></span>` : ""}
             <span class="meta">
               ${video.language ? `<span class="label">${LANGUAGE_NAMES[video.language] || escapeHtml(video.language)}</span>` : ""}
@@ -50,6 +51,7 @@
             </span>
           </span>`;
       item.querySelector(".row-title").textContent = video.title;
+      renderPublication(item.querySelector(".publication"), video.youtubeId);
       if (video.speaker) renderSpeaker(item.querySelector(".speaker"), video.speaker);
       item.querySelector(".thumb").style.backgroundImage = `url("${video.poster}")`;
       list.appendChild(item);
