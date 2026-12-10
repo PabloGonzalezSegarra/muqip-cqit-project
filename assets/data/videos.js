@@ -76,7 +76,7 @@ window.App.VIDEOS = [
     "language": "ES",
     "speaker": {
       "name": "Ángel Ballesteros",
-      "credentials": "Full Professor of Physics and head of the Mathematical Physics group at the University of Burgos; coordinator at Burgos of the Q-CAYLE project on secure quantum communications",
+      "credentials": "Full Professor of Physics and head of the Mathematical Physics group at the University of Burgos. Coordinator at Burgos of the Q-CAYLE project on secure quantum communications",
       "sources": [
         {
           "label": "Video description",
@@ -187,14 +187,14 @@ window.App.VIDEOS = [
     "language": "ES",
     "speaker": {
       "name": "Javier Santaolalla",
-      "credentials": "telecommunications engineer (University of Las Palmas de Gran Canaria), graduate in physics and PhD in particle physics (Complutense University of Madrid, 2012); former CERN researcher in the CMS experiment, in the team behind the Higgs boson discovery; science communicator, creator of the YouTube channels Date un Voltio and Date un Vlog, described by infoLibre as “the biggest Spanish science communicator on the web”; Commander with Plaque of the Civil Order of Alfonso X the Wise (Government of Spain, 2025) and Aquae Prize for science monologues (2015)",
+      "credentials": "telecommunications engineer (University of Las Palmas de Gran Canaria), graduate in physics and PhD in particle physics (Complutense University of Madrid, 2012). Former CERN researcher in the CMS experiment, in the team behind the Higgs boson discovery. Science communicator, creator of the YouTube channels Date un Voltio and Date un Vlog, described by infoLibre as “the biggest Spanish science communicator on the web”. Awarded the Encomienda con Placa de la Orden Civil de Alfonso X el Sabio (Government of Spain, 2025) and the Premio Aquae al #Monólogo de Ciencia (2015)",
       "sources": [
         {
           "label": "Wikipedia",
           "url": "https://en.wikipedia.org/wiki/Javier_Santaolalla"
         },
         {
-          "label": "BOE (Order of Alfonso X the Wise)",
+          "label": "BOE",
           "url": "https://boe.es/diario_boe/txt.php?id=BOE-A-2025-20482"
         }
       ]
