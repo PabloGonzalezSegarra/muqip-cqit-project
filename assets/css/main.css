@@ -1,5 +1,5 @@
 /*
- * Errores cuánticos: styles for the whole page.
+ * Quantum errors: styles for the whole page.
  *
  * Visual idea: a printed review on warm paper. Serif type throughout, the
  * claim quoted with a red rule and the correction with a green one; small
@@ -319,8 +319,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sources a:hover { text-decoration-color: var(--ink); }
 
 .panel-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
-/* buttons that move the route forward ("Empezar por el primer vídeo / error",
-   "Siguiente vídeo"): they stand out and beat gently */
+/* buttons that move the route forward ("Start with the first video / error",
+   "Next video"): they stand out and beat gently */
 .btn.advance {
   background: #2f8a5c; border-color: #2f8a5c; color: #fff;
   box-shadow: 0 6px 16px -8px rgba(47, 138, 92, 0.8);

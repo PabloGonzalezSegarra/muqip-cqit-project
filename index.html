@@ -1,48 +1,48 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Errores conceptuales, con su minuto exacto y su corrección, en vídeos de divulgación sobre física cuántica.">
-<title>Errores cuánticos</title>
+<meta name="description" content="Conceptual errors in popular-science videos on quantum physics, each one at its exact minute with its correction.">
+<title>Quantum errors</title>
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-<link rel="stylesheet" href="assets/css/main.css?v=17">
+<link rel="stylesheet" href="assets/css/main.css?v=18">
 </head>
 <body>
 
 <!-- ================= LANDING ================= -->
 <div class="landing" id="landing">
-  <p class="authors">Pablo González Segarra, Carlos Serrano Fernández y Jose Manuel Lara</p>
-  <h1 class="display">Errores <em>cuánticos</em></h1>
-  <h2 class="key-title">Tipos de error</h2>
+  <p class="authors">Pablo González Segarra, Carlos Serrano Fernández and Jose Manuel Lara</p>
+  <h1 class="display">Quantum <em>errors</em></h1>
+  <h2 class="key-title">Types of error</h2>
   <ul class="category-key" id="categoryKey"></ul>
-  <p class="severity-key">Algunos errores indican además su gravedad:
-    <span class="sev core">error grave</span> o <span class="sev inac">imprecisión</span>.</p>
+  <p class="severity-key">Each error is also rated by severity:
+    <span class="sev core">major error</span> or <span class="sev inac">inaccuracy</span>.</p>
   <div class="landing-start">
-    <button class="btn primary big advance" id="startBtn" type="button">Empezar por el primer vídeo</button>
-    <span class="label">Al terminar cada vídeo, la web te lleva al siguiente.</span>
+    <button class="btn primary big advance" id="startBtn" type="button">Start with the first video</button>
+    <span class="label">When a video ends, the site takes you to the next one.</span>
   </div>
-  <h2 class="route-title">El recorrido</h2>
+  <h2 class="route-title">The route</h2>
   <ol class="video-list" id="videoList"></ol>
-  <footer class="landing-footer">Diseño de la web asistido por IA.</footer>
+  <footer class="landing-footer">Web design assisted by AI.</footer>
 </div>
 
 <!-- ================= VIEWER ================= -->
 <div id="app" hidden>
   <header class="topbar">
-    <button class="wordmark" id="home" type="button" title="Volver a la portada">Errores <em>cuánticos</em></button>
-    <nav class="tabs" id="tabs" aria-label="Vídeos"></nav>
+    <button class="wordmark" id="home" type="button" title="Back to the start page">Quantum <em>errors</em></button>
+    <nav class="tabs" id="tabs" aria-label="Videos"></nav>
     <div class="topbar-actions">
-      <label class="switch" id="guidedSwitch" title="Al terminar cada error, el vídeo se pausa para leer la corrección">
+      <label class="switch" id="guidedSwitch" title="At the end of each error the video pauses so you can read the correction">
         <input type="checkbox" id="guided" checked>
         <span class="track-ui" aria-hidden="true"></span>
-        Pausar en cada error
+        Pause at each error
       </label>
-      <button class="btn" id="helpBtn" type="button">Cómo funciona</button>
+      <button class="btn" id="helpBtn" type="button">How it works</button>
     </div>
   </header>
 
@@ -55,24 +55,24 @@
 
       <div class="player" id="player">
         <div class="player-frame" id="ytPlayer"></div>
-        <button class="player-shield" id="shield" type="button" aria-label="Reproducir o pausar"></button>
+        <button class="player-shield" id="shield" type="button" aria-label="Play or pause"></button>
         <div class="poster-cover" id="posterCover" aria-hidden="true"></div>
         <span class="bigplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span>
-        <span class="reading-chip" id="loadingChip" hidden>YouTube está cargando el vídeo o mostrando un anuncio</span>
-        <span class="reading-chip" id="readingChip" hidden>En pausa para leer la corrección</span>
+        <span class="reading-chip" id="loadingChip" hidden>YouTube is loading the video or showing an ad</span>
+        <span class="reading-chip" id="readingChip" hidden>Paused so you can read the correction</span>
         <div class="fallback" id="fallback" hidden>
-          <strong>El vídeo no se puede reproducir aquí</strong>
+          <strong>The video cannot be played here</strong>
           <span id="fallbackText"></span>
           <div class="actions">
-            <a class="btn primary" id="onlineLink" href="#" hidden>Abrir la versión en línea</a>
-            <a class="btn" id="youtubeLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">Ver en YouTube</a>
+            <a class="btn primary" id="onlineLink" href="#" hidden>Open the online version</a>
+            <a class="btn" id="youtubeLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
           </div>
-          <small>Las correcciones siguen disponibles: «Ver el fragmento» abre YouTube en el segundo exacto.</small>
+          <small>The corrections are still available: “Play the clip” opens YouTube at the exact second.</small>
         </div>
       </div>
 
       <div class="controls" id="controls">
-        <div class="timeline" id="timeline" aria-label="Línea de tiempo del vídeo">
+        <div class="timeline" id="timeline" aria-label="Video timeline">
           <div class="rail" id="rail">
             <div class="loaded" id="loaded"></div>
             <div class="progress" id="progress"><span class="head"></span></div>
@@ -81,21 +81,21 @@
           <div class="tip" id="tip" hidden></div>
         </div>
         <div class="control-row">
-          <button class="icon-btn" id="playBtn" type="button" aria-label="Reproducir"><svg viewBox="0 0 24 24" id="playIcon"><path d="M6 4l15 8-15 8z"/></svg></button>
-          <button class="icon-btn" id="prevBtn" type="button" aria-label="Error anterior" title="Error anterior (P)"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm3.5 7L19 5v14z"/></svg></button>
-          <button class="icon-btn" id="nextBtn" type="button" aria-label="Error siguiente" title="Error siguiente (N)"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5l9.5 7L5 19z"/></svg></button>
+          <button class="icon-btn" id="playBtn" type="button" aria-label="Play"><svg viewBox="0 0 24 24" id="playIcon"><path d="M6 4l15 8-15 8z"/></svg></button>
+          <button class="icon-btn" id="prevBtn" type="button" aria-label="Previous error" title="Previous error (P)"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm3.5 7L19 5v14z"/></svg></button>
+          <button class="icon-btn" id="nextBtn" type="button" aria-label="Next error" title="Next error (N)"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5l9.5 7L5 19z"/></svg></button>
           <span class="time-code" id="clock">0:00 / 0:00</span>
           <span class="spacer"></span>
-          <button class="icon-btn" id="muteBtn" type="button" aria-label="Silenciar"><svg viewBox="0 0 24 24" id="muteIcon"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button>
-          <button class="icon-btn" id="fsBtn" type="button" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
+          <button class="icon-btn" id="muteBtn" type="button" aria-label="Mute"><svg viewBox="0 0 24 24" id="muteIcon"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button>
+          <button class="icon-btn" id="fsBtn" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
         </div>
       </div>
-      <p class="player-note">Si el vídeo de YouTube tarda mucho en cargar (más de 30 segundos) o se queda en negro, recarga la página.</p>
+      <p class="player-note">If the YouTube video takes long to load (more than 30 seconds) or stays black, reload the page.</p>
 
       <section class="index" aria-labelledby="indexTitle">
         <div class="index-head">
-          <h2 id="indexTitle">Índice de errores</h2>
-          <span class="label">Tiempos aproximados, unos 5 s arriba o abajo</span>
+          <h2 id="indexTitle">Error index</h2>
+          <span class="label">Times are approximate, about 5 s either way</span>
         </div>
         <ol id="errorIndex"></ol>
       </section>
@@ -114,9 +114,9 @@
     <h3 id="tourTitle"></h3>
     <div class="tour-text" id="tourText"></div>
     <div class="tour-nav">
-      <button class="link-button skip" id="tourSkip" type="button">Saltar tutorial</button>
-      <button class="btn" id="tourPrev" type="button">Atrás</button>
-      <button class="btn primary" id="tourNext" type="button">Siguiente</button>
+      <button class="link-button skip" id="tourSkip" type="button">Skip tutorial</button>
+      <button class="btn" id="tourPrev" type="button">Back</button>
+      <button class="btn primary" id="tourNext" type="button">Next</button>
     </div>
   </div>
 </div>
@@ -125,13 +125,13 @@
 <!-- KaTeX typesets the LaTeX formulas in claims and corrections -->
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
-<script src="assets/js/config.js?v=17"></script>
-<script src="assets/data/videos.js?v=17"></script>
-<script src="assets/js/utils.js?v=17"></script>
-<script src="assets/js/content.js?v=17"></script>
-<script src="assets/js/youtube-player.js?v=17"></script>
-<script src="assets/js/viewer.js?v=17"></script>
-<script src="assets/js/tour.js?v=17"></script>
-<script src="assets/js/main.js?v=17"></script>
+<script src="assets/js/config.js?v=18"></script>
+<script src="assets/data/videos.js?v=18"></script>
+<script src="assets/js/utils.js?v=18"></script>
+<script src="assets/js/content.js?v=18"></script>
+<script src="assets/js/youtube-player.js?v=18"></script>
+<script src="assets/js/viewer.js?v=18"></script>
+<script src="assets/js/tour.js?v=18"></script>
+<script src="assets/js/main.js?v=18"></script>
 </body>
 </html>

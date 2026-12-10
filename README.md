@@ -1,80 +1,80 @@
-# Errores cuánticos
+# Quantum errors
 
-Revisión de errores conceptuales en vídeos de divulgación sobre física
-cuántica. Cada error aparece marcado en la línea de tiempo del vídeo, con su
-gravedad, la afirmación tal como se dice, la corrección y las fuentes.
+A review of conceptual errors in popular-science videos on quantum physics.
+Each error is marked on the video timeline with its type, its severity, the
+statement as it is made, why it is wrong, the correct version and the sources.
 
-## Cómo verlo
+## How to view it
 
-- **En línea:** <https://pablogonzalezsegarra.github.io/muqip-cqit-project/>
-- **En local:** abre `index.html` con el navegador. YouTube no reproduce
-  vídeos dentro de una página abierta como archivo, así que en ese caso la web
-  enlaza a la versión en línea y cada error se puede abrir en YouTube en el
-  segundo exacto. Para probarla con el reproductor, sírvela con
-  `python3 -m http.server`.
+- **Online:** <https://pablogonzalezsegarra.github.io/muqip-cqit-project/>
+- **Locally:** open `index.html` in a browser. YouTube does not play videos
+  embedded in a page opened as a file, so in that case the site links to the
+  online version and every error can be opened on YouTube at the exact
+  second. To try it with the player, serve it with `python3 -m http.server`.
 
-Hace falta conexión a internet: los vídeos se cargan desde YouTube.
+An internet connection is needed: the videos are loaded from YouTube.
 
-## Estructura
+## Structure
 
 ```
-index.html              la web
+index.html              the site
 assets/
-  css/main.css          estilos
-  data/videos.js        contenido: vídeos, errores, correcciones y fuentes
-  img/                  icono; figuras/ con las figuras de las explicaciones
+  css/main.css          styles
+  data/videos.js        content: error types, videos, errors, explanations and sources
+  img/                  icon; figuras/ holds the figures used in the explanations
   js/
-    config.js           ajustes (dirección pública de la web)
-    utils.js            utilidades comunes
-    content.js          comprueba y completa los datos de videos.js
-    youtube-player.js   envoltorio de la API del reproductor de YouTube
-    viewer.js           selector, reproductor, línea de tiempo y lista de errores
-    tour.js             tutorial (saltable y repetible)
-    main.js             arranque, portada y navegación
+    config.js           settings (public address of the site)
+    utils.js            shared helpers (formatting, labels, LaTeX and rich text)
+    content.js          checks and completes the data in videos.js
+    youtube-player.js   wrapper around the YouTube IFrame Player API
+    viewer.js           tabs, player, timeline, error index and correction panel
+    tour.js             tutorial (can be skipped and reopened)
+    main.js             start-up, landing page and navigation
 ```
 
-Sin dependencias ni paso de compilación: son archivos estáticos. Los scripts
-son clásicos (no módulos ES) para que la página también funcione abierta desde
-disco, y se cargan en orden al final de `index.html`.
+No dependencies and no build step: these are static files. The scripts are
+classic scripts (not ES modules) so the page also works when opened from
+disk, and they are loaded in order at the end of `index.html`. Formulas are
+typeset with KaTeX, loaded from a CDN.
 
-## Añadir o quitar vídeos y errores
+## Adding or removing videos and errors
 
-Todo el contenido está en `assets/data/videos.js`; la cabecera del archivo
-documenta cada campo e incluye una plantilla. No hay que tocar nada más.
+All the content lives in `assets/data/videos.js`; its header documents every
+field and includes a template. Nothing else needs to change.
 
-- **Vídeos:** se añaden al final de `VIDEOS` (el recorrido sigue ese orden)
-  o se borran. Obligatorios: `youtubeId`, `title` y los errores. Sin `poster`
-  se usa la miniatura de YouTube; sin `duration`, la barra se dibuja cuando
-  YouTube da la duración.
-- **Tipos de error:** `CATEGORIES` define cada tipo (código, nombre, texto
-  original y color). Cada error lleva su `category`; la gravedad
-  (`severity`: error grave o imprecisión) es opcional.
-- **Intervalos:** `intervals` admite uno o varios tramos del vídeo; cada tramo
-  es una marca en la barra y la pausa guiada se detiene al final de cada uno.
-- **Textos:** `claim` (cita), `claimTranslation` (traducción aproximada),
-  `explanation` (por qué es incorrecto), `correctPart` (lo que sí es correcto
-  o cómo decirlo bien, con su rótulo en `correctPartLabel`), `checkedIn` y
-  `sources`. En `explanation` los párrafos se separan con una línea en blanco,
-  las líneas que empiezan por `- ` forman una lista y `*texto*` va en cursiva.
-- **Fórmulas:** LaTeX con KaTeX: `$...$` o `\(...\)` dentro del texto y
-  `$$...$$` o `\[...\]` en bloque. En el archivo cada barra invertida va
-  doble, por ejemplo `"$\\hbar/2$"`.
-- **Figuras:** se guardan como SVG en `assets/img/figuras/` y se colocan con
-  un párrafo `[[figure:ID]]` en la explicación; `figures` asocia cada ID con
-  su archivo y su texto alternativo. Una figura TikZ se convierte compilándola
-  con la clase `standalone` (`pdflatex`) y pasando el PDF a SVG con
+- **Videos:** append them to `VIDEOS` (the route follows that order) or delete
+  them. Required: `youtubeId`, `title` and the errors. Without `poster` the
+  YouTube thumbnail is used; without `duration` the timeline is drawn once
+  YouTube reports the length.
+- **Error types:** `CATEGORIES` defines each type (code, name, optional
+  original wording and colour). Every error has a `category`; `severity`
+  (major error or inaccuracy) is optional.
+- **Intervals:** `intervals` takes one or more stretches of the video; each is
+  a mark on the timeline, and the guided pause stops at the end of each one.
+- **Texts:** `claim` (the quote), `claimTranslation` (approximate
+  translation), `explanation` (why it is wrong), `correctPart` (what is right,
+  or how to say it instead, with its heading in `correctPartLabel`),
+  `checkedIn` and `sources`. In `explanation`, paragraphs are separated by a
+  blank line, lines starting with `- ` form a list and `*text*` is italic.
+- **Formulas:** LaTeX through KaTeX: `$...$` or `\(...\)` inline and `$$...$$`
+  or `\[...\]` as a block. In the file every backslash is written twice, e.g.
+  `"$\\hbar/2$"`.
+- **Figures:** stored as SVG in `assets/img/figuras/` and placed with a
+  paragraph `[[figure:ID]]` in the explanation; `figures` maps each ID to its
+  file and its alternative text. A TikZ figure is converted by compiling it
+  with the `standalone` class (`pdflatex`) and turning the PDF into SVG with
   `pdftocairo -svg`.
-- **Comprobar:** abre la web y mira la consola del navegador; si algún dato
-  está mal, aparece un aviso `[videos.js]` y ese vídeo o error se omite en
-  lugar de romper la página.
+- **Checking:** open the site and look at the browser console; if some data
+  is wrong, a `[videos.js]` warning appears and that video or error is
+  skipped instead of breaking the page.
 
-## Desarrollo
+## Development
 
 ```
-python3 -m http.server          # http://localhost:8000, con reproductor de YouTube
-git push                        # GitHub Pages publica la rama main en un minuto
+python3 -m http.server          # http://localhost:8000, with the YouTube player
+git push                        # GitHub Pages publishes the main branch within a minute
 ```
 
-GitHub Pages deja que los navegadores guarden los archivos 10 minutos. Al
-cambiar CSS, JS o datos, sube el número `?v=` de sus enlaces en `index.html`
-para que se descarguen de nuevo.
+GitHub Pages lets browsers cache files for 10 minutes. When CSS, JS or data
+change, bump the `?v=` number of their links in `index.html` so they are
+downloaded again.

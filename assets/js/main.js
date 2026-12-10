@@ -42,12 +42,12 @@
             <span class="meta">
               ${video.language ? `<span class="label">${LANGUAGE_NAMES[video.language] || escapeHtml(video.language)}</span>` : ""}
               ${video.duration ? `<span class="label">${formatTime(video.duration)}</span>` : ""}
-              <span class="label">${video.errors.length} ${video.errors.length === 1 ? "error" : "errores"}</span>
+              <span class="label">${video.errors.length} ${video.errors.length === 1 ? "error" : "errors"}</span>
               ${countByCategory(video.errors, categories).map((row) => categoryTag(row.category, true)).join("")}
               ${severitySummary(video.errors)}
             </span>
           </span>
-          <span class="step label">Vídeo ${index + 1}</span>`;
+          <span class="step label">Video ${index + 1}</span>`;
       item.querySelector(".row-title").textContent = video.title;
       item.querySelector(".thumb").style.backgroundImage = `url("${video.poster}")`;
       list.appendChild(item);
@@ -73,7 +73,7 @@
   if (!videos.length) {
     // Nothing valid to show (see the warnings in the console).
     byId("startBtn").disabled = true;
-    byId("videoList").textContent = "No hay vídeos que mostrar.";
+    byId("videoList").textContent = "There are no videos to show.";
   }
 
   /** Shows whatever the address points to (also when the user edits it). */

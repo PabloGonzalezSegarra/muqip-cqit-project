@@ -86,7 +86,7 @@
       claimTranslation: text(raw.claimTranslation),
       explanation,
       correctPart: text(raw.correctPart),
-      correctPartLabel: text(raw.correctPartLabel) || "Lo que sí es correcto",
+      correctPartLabel: text(raw.correctPartLabel) || "Correct part",
       checkedIn: text(raw.checkedIn),
       figures,
       sources: Array.isArray(raw.sources) ? raw.sources.filter(isText) : [],

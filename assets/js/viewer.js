@@ -9,9 +9,9 @@
  *    moves the video to just before it.
  *  - An error may span several intervals of the video; each one is a mark on
  *    the timeline. While the video plays, entering an interval selects its error.
- *  - Guided mode ("Pausar en cada error"): when playback reaches the end of an
- *    interval, the video pauses so the correction can be read; "Continuar"
- *    resumes and "Siguiente error" plays the next fragment.
+ *  - Guided mode ("Pause at each error"): when playback reaches the end of an
+ *    interval, the video pauses so the correction can be read; "Continue"
+ *    resumes and "Next error" plays the next clip.
  *  - If YouTube cannot play inside the page, every play action opens the
  *    video on YouTube at the right second instead.
  */
@@ -105,7 +105,7 @@
       [...el.tabs.children].forEach((button, i) => button.setAttribute("aria-current", String(i === index)));
       el.title.textContent = video.title;
       el.meta.innerHTML =
-        `<span class="label">Vídeo ${index + 1} de ${state.videos.length}</span>` +
+        `<span class="label">Video ${index + 1} of ${state.videos.length}</span>` +
         (video.language ? `<span class="label">${LANGUAGE_NAMES[video.language] || escapeHtml(video.language)}</span>` : "") +
         (video.duration ? `<span class="label">${formatTime(video.duration)}</span>` : "") +
         countByCategory(video.errors, state.categories).map((row) => categoryTag(row.category, true)).join("") +
@@ -207,7 +207,7 @@
     el.player.classList.toggle("playing", playing);
     if (playing) el.player.classList.add("started");
     el.playIcon.innerHTML = `<path d="${playing ? ICON_PATHS.pause : ICON_PATHS.play}"/>`;
-    el.playIcon.parentElement.setAttribute("aria-label", playing ? "Pausar" : "Reproducir");
+    el.playIcon.parentElement.setAttribute("aria-label", playing ? "Pause" : "Play");
     if (playing && state.readingPause !== null) {
       state.readingPause = null;
       renderReadingNote();
@@ -293,7 +293,7 @@
 
     spans.forEach(({ error, i, interval, lane }) => {
       const category = state.categories[error.category];
-      const label = `Error ${i + 1} (${error.category}${error.severity ? `, ${SEVERITY_LABELS[error.severity].toLowerCase()}` : ""}), en ${formatTime(interval.start)}`;
+      const label = `Error ${i + 1} (${error.category}${error.severity ? `, ${SEVERITY_LABELS[error.severity].toLowerCase()}` : ""}), at ${formatTime(interval.start)}`;
       const mark = document.createElement("button");
       mark.type = "button";
       mark.className = "mark";
@@ -386,22 +386,22 @@
     const body = document.createElement("div");
     body.className = "panel-body panel-intro";
     body.innerHTML = `
-      <h2>${errors.length} ${errors.length === 1 ? "error" : "errores"} en este vídeo</h2>
+      <h2>${errors.length} ${errors.length === 1 ? "error" : "errors"} in this video</h2>
       <table class="sev-table">
         ${rows.map((row) => `<tr><td>${categoryTag(row.category)}</td><td>${row.count}</td></tr>`).join("")}
       </table>
-      ${severities ? `<p class="intro-sev">Gravedad indicada: ${severities}</p>` : ""}
-      <p>Reproduce el vídeo: cuando llegue a una afirmación incorrecta, aquí aparecerá lo que se dice y por qué es incorrecto.</p>
-      <p>Con «Pausar en cada error» activado, el vídeo se detiene al final de cada fragmento para leer la corrección con calma.</p>
-      ${errors.length ? `<div class="panel-actions"><button class="btn primary advance" type="button" data-action="first">${icon("play")} Empezar por el primer error</button></div>` : ""}`;
+      ${severities ? `<p class="intro-sev">Severity: ${severities}</p>` : ""}
+      <p>Play the video: when it reaches a wrong statement, this panel shows what is said and why it is wrong.</p>
+      <p>With “Pause at each error” on, the video stops at the end of each clip so you can read the correction calmly.</p>
+      ${errors.length ? `<div class="panel-actions"><button class="btn primary advance" type="button" data-action="first">${icon("play")} Start with the first error</button></div>` : ""}`;
     const first = body.querySelector('[data-action="first"]');
     if (first) first.addEventListener("click", () => select(errors[0], { play: true }));
     return body;
   }
 
-  /** "de 4:18 a 4:35 y de 5:06 a 5:24" */
+  /** "from 4:18 to 4:35 and from 5:06 to 5:24" */
   function intervalsLabel(intervals) {
-    return intervals.map((i) => `de <span class="time-code">${formatTime(i.start)}</span> a <span class="time-code">${formatTime(i.end)}</span>`).join(" y ");
+    return intervals.map((i) => `from <span class="time-code">${formatTime(i.start)}</span> to <span class="time-code">${formatTime(i.end)}</span>`).join(" and ");
   }
 
   function errorView(error) {
@@ -420,32 +420,32 @@
             ${categoryTag(state.categories[error.category])}
             ${error.severity ? `<span class="sev-tag ${error.severity}">${SEVERITY_LABELS[error.severity]}</span>` : ""}
           </div>
-          <h2 class="count">Error ${position + 1} <small>de ${errors.length}</small></h2>
+          <h2 class="count">Error ${position + 1} <small>of ${errors.length}</small></h2>
           ${error.title ? `<p class="error-title"></p>` : ""}
           <p class="label error-time">${intervalsLabel(error.intervals)}</p>
         </div>
         <div class="nav">
-          <button class="icon-btn" type="button" data-action="prev" aria-label="Error anterior" ${position === 0 ? "disabled" : ""}>${icon("prev")}</button>
-          <button class="icon-btn" type="button" data-action="next" aria-label="Error siguiente" ${next ? "" : "disabled"}>${icon("next")}</button>
+          <button class="icon-btn" type="button" data-action="prev" aria-label="Previous error" ${position === 0 ? "disabled" : ""}>${icon("prev")}</button>
+          <button class="icon-btn" type="button" data-action="next" aria-label="Next error" ${next ? "" : "disabled"}>${icon("next")}</button>
         </div>
       </header>
       <div class="reading-slot"></div>
       <section class="said">
-        <h3 class="section-label">Lo que dice el vídeo</h3>
+        <h3 class="section-label">What the video says</h3>
         <blockquote class="claim"></blockquote>
         ${error.claimTranslation ? `<p class="claim-translation"></p>` : ""}
       </section>
       <section class="fixed">
-        <h3 class="section-label">Por qué es incorrecto</h3>
+        <h3 class="section-label">Why it is wrong</h3>
         <div class="rich explanation"></div>
       </section>
       ${error.correctPart ? `<section class="right"><h3 class="section-label"></h3><div class="rich correct-part"></div></section>` : ""}
-      ${error.checkedIn ? `<div class="checked-in"><h3 class="section-label">Dónde lo comprobamos</h3><div class="rich checked-text"></div></div>` : ""}
-      ${error.sources.length ? `<details class="sources"><summary>Referencias (${error.sources.length})</summary>${sourcesListHtml(error.sources)}</details>` : ""}
+      ${error.checkedIn ? `<div class="checked-in"><h3 class="section-label">Where I checked this</h3><div class="rich checked-text"></div></div>` : ""}
+      ${error.sources.length ? `<details class="sources"><summary>References (${error.sources.length})</summary>${sourcesListHtml(error.sources)}</details>` : ""}
       <div class="panel-actions">
-        ${error.intervals.map((_, k) => `<button class="btn" type="button" data-fragment="${k}">${icon("play")} ${several ? `Ver el fragmento ${k + 1}` : "Ver el fragmento"}</button>`).join("")}
-        ${next ? `<button class="btn primary" type="button" data-action="next">Siguiente error</button>`
-          : nextVideo ? `<button class="btn primary advance" type="button" data-action="next-video">Siguiente vídeo</button>` : ""}
+        ${error.intervals.map((_, k) => `<button class="btn" type="button" data-fragment="${k}">${icon("play")} ${several ? `Play clip ${k + 1}` : "Play the clip"}</button>`).join("")}
+        ${next ? `<button class="btn primary" type="button" data-action="next">Next error</button>`
+          : nextVideo ? `<button class="btn primary advance" type="button" data-action="next-video">Next video</button>` : ""}
       </div>`;
     if (error.title) body.querySelector(".error-title").textContent = error.title;
     body.querySelector(".claim").textContent = error.claim;
@@ -476,8 +476,8 @@
     if (!paused) return;
     const note = document.createElement("div");
     note.className = "reading-note";
-    note.innerHTML = `<span>Vídeo en pausa al final del fragmento.</span>
-      <button class="btn primary" type="button">${icon("play")} Continuar</button>`;
+    note.innerHTML = `<span>Video paused at the end of the clip.</span>
+      <button class="btn primary" type="button">${icon("play")} Continue</button>`;
     note.querySelector("button").addEventListener("click", () => player.play());
     slot.appendChild(note);
   }
@@ -501,8 +501,8 @@
     el.player.classList.add("unavailable");
     el.shield.hidden = true;
     el.fallbackText.textContent = fromDisk
-      ? "YouTube no permite reproducir vídeos dentro de una página abierta como archivo local."
-      : "No se ha podido cargar el reproductor de YouTube. Comprueba la conexión a internet.";
+      ? "YouTube does not allow embedded playback on a page opened as a local file."
+      : "The YouTube player could not be loaded. Check your internet connection.";
     el.onlineLink.hidden = !(fromDisk && App.CONFIG.SITE_URL);
     el.fallback.hidden = false;
     updateExternalLinks();
@@ -520,7 +520,7 @@
     byId("muteBtn").addEventListener("click", () => {
       const muted = player.toggleMute();
       el.muteIcon.innerHTML = `<path d="${muted ? ICON_PATHS.muted : ICON_PATHS.volume}"/>`;
-      el.muteIcon.parentElement.setAttribute("aria-label", muted ? "Activar sonido" : "Silenciar");
+      el.muteIcon.parentElement.setAttribute("aria-label", muted ? "Unmute" : "Mute");
     });
     byId("fsBtn").addEventListener("click", () => {
       if (document.fullscreenElement) document.exitFullscreen();

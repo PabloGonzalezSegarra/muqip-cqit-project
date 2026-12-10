@@ -1,7 +1,7 @@
 /**
  * Short guided tour of the viewer: it highlights one part of the page per
  * step with a card next to it. It can be skipped at any time (button or Esc)
- * and reopened with "Cómo funciona". It opens by itself only the first time;
+ * and reopened with "How it works". It opens by itself only the first time;
  * that is remembered in localStorage when the browser allows it.
  */
 (function (App) {
@@ -17,21 +17,21 @@
 
   /** target: element to highlight (null = card centred on screen). */
   const STEPS = [
-    { target: "#tabs", title: "Los vídeos, en orden",
-      text: "Los vídeos van en este orden. Al terminar uno, la web te lleva al siguiente; si quieres, también puedes saltar a otro desde aquí." },
-    { target: "#controls", title: "Cada marca es un error",
-      text: "Las marcas sobre la barra señalan los fragmentos con errores; su color indica el tipo de error (T1 a T4). Haz clic en una para ir a ese momento." },
-    { target: "#panel", title: "Lo que se dice y lo que pasa en realidad",
-      text: "Aquí aparecen el tipo de error, la cita del vídeo y nuestra explicación de por qué es incorrecta, con fórmulas, figuras y fuentes. Las flechas pasan de un error al siguiente." },
-    { target: "#guidedSwitch", title: "Recorrido guiado",
-      text: "Con esta opción activada, el vídeo se detiene al final de cada error para que leas la corrección con calma. «Continuar» sigue reproduciendo." },
-    { target: null, title: "Atajos de teclado",
+    { target: "#tabs", title: "The videos, in order",
+      text: "The videos follow this order. When one ends, the site takes you to the next; you can also jump to another one from here." },
+    { target: "#controls", title: "Each mark is an error",
+      text: "The marks above the bar show the clips with errors; their colour gives the type of error (T1 to T4). Click one to go to that moment." },
+    { target: "#panel", title: "What is said and why it is wrong",
+      text: "Here you see the type of error, the quote from the video and our explanation of why it is wrong, with formulas, figures and sources. The arrows move from one error to the next." },
+    { target: "#guidedSwitch", title: "Guided route",
+      text: "With this option on, the video stops at the end of each error so you can read the correction calmly. “Continue” resumes playback." },
+    { target: null, title: "Keyboard shortcuts",
       html: `<ul class="keys">
-          <li><kbd>Espacio</kbd> reproduce o pausa el vídeo.</li>
-          <li><kbd>N</kbd> va al error siguiente y <kbd>P</kbd> al anterior.</li>
-          <li>Las flechas izquierda y derecha mueven el vídeo cinco segundos.</li>
+          <li><kbd>Space</kbd> plays or pauses the video.</li>
+          <li><kbd>N</kbd> goes to the next error and <kbd>P</kbd> to the previous one.</li>
+          <li>The left and right arrows move the video five seconds.</li>
         </ul>
-        <p style="margin-top:12px">Puedes volver a ver este tutorial cuando quieras desde «Cómo funciona».</p>` },
+        <p style="margin-top:12px">You can see this tutorial again at any time from “How it works”.</p>` },
   ];
 
   let el = null;
@@ -78,11 +78,11 @@
     const current = STEPS[step];
     const last = step === STEPS.length - 1;
 
-    el.step.textContent = `Paso ${step + 1} de ${STEPS.length}`;
+    el.step.textContent = `Step ${step + 1} of ${STEPS.length}`;
     el.title.textContent = current.title;
     if (current.html) el.text.innerHTML = current.html; else el.text.textContent = current.text;
     el.prev.hidden = step === 0;
-    el.next.textContent = last ? "Empezar" : "Siguiente";
+    el.next.textContent = last ? "Start" : "Next";
     el.skip.hidden = last;
 
     const target = current.target && document.querySelector(current.target);

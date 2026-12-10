@@ -3,14 +3,15 @@
  * the errors found in each one. To add a video, append an object to VIDEOS;
  * to remove one, delete its object. Nothing else needs to change.
  *
- * CATEGORIES: the error types. Each has a code (the key), a Spanish name for
- * the page, the original wording and a colour. Errors refer to them by code.
+ * CATEGORIES: the error types. Each has a code (the key), a name, an optional
+ * "original" wording shown under it on the landing page, and a colour.
+ * Errors refer to them by code.
  *
  * Each video:
  *   youtubeId    YouTube video id (required; also the page anchor, e.g. index.html#eQURHg6nYik)
  *   title        full title shown above the player (required)
  *   shortTitle   label of the video tab (optional, defaults to the title)
- *   language     "ES" or "EN" (optional)
+ *   language     language of the video, "ES" or "EN" (optional)
  *   duration     length in seconds (optional; draws the timeline before YouTube loads)
  *   poster       image shown before playback (optional; defaults to YouTube's thumbnail)
  *   errors       list of errors (required; any order, the page sorts them by time)
@@ -18,18 +19,18 @@
  * Each error:
  *   number         error number (optional; stable id used in links like #<youtubeId>/<number>)
  *   category       category code, e.g. "T3" (required)
- *   severity       "core" (error grave), "inac" (imprecisión) or "minor" (optional; omit if not given)
+ *   severity       "core" (major error), "inac" (inaccuracy) or "minor" (optional; omit if not given)
  *   title          short title of the error (optional)
  *   intervals      [{ "start": s, "end": s }, ...] in seconds, one or more (required;
  *                  a single "start"/"end" pair is also accepted)
- *   claim          what the video says, quoted (required)
+ *   claim          what the video says, quoted in its own language (required)
  *   claimTranslation  approximate translation of the quote (optional)
  *   explanation    why it is wrong (required). Paragraphs are separated by a blank
  *                  line ("\n\n"). A paragraph whose lines start with "- " is a list.
  *                  A paragraph "[[figure:ID]]" shows the figure ID from "figures".
  *                  *text* is italic.
  *   correctPart    the correct version or the part that is right (optional)
- *   correctPartLabel  heading for it (optional, default "Lo que sí es correcto")
+ *   correctPartLabel  heading for it (optional, default "Correct part")
  *   checkedIn      where the claim was checked, in words (optional)
  *   figures        { ID: { "src": "assets/img/figuras/...svg", "alt": "description" } } (optional)
  *   sources        bibliographic references (optional); "doi:", "arXiv:" and bare URLs become links
@@ -41,7 +42,7 @@
  * Template for a new error:
  *   { "category": "T2", "severity": "core", "title": "Short title",
  *     "intervals": [{ "start": 75, "end": 90 }],
- *     "claim": "Lo que dice el vídeo.",
+ *     "claim": "Cita del vídeo.", "claimTranslation": "Roughly: the quote in English",
  *     "explanation": "Why it is wrong.\n\n[[figure:fig1]]\n\nMore text with $\\lvert\\psi\\rangle$.",
  *     "figures": { "fig1": { "src": "assets/img/figuras/fig1.svg", "alt": "What the figure shows" } },
  *     "correctPart": "What is right." }
@@ -49,23 +50,19 @@
 window.App = window.App || {};
 window.App.CATEGORIES = {
   "T1": {
-    "name": "Información clásica a partir de cúbits",
-    "original": "Classical info from qubits",
+    "name": "Classical info from qubits",
     "color": "#1f6f78"
   },
   "T2": {
-    "name": "Papel de la superposición",
-    "original": "Role of superposition",
+    "name": "Role of superposition",
     "color": "#6b4a9a"
   },
   "T3": {
-    "name": "Distinguir estados cuánticos",
-    "original": "Distinguishing quantum states",
+    "name": "Distinguishing quantum states",
     "color": "#2c5ea8"
   },
   "T4": {
-    "name": "Entrelazamiento para comunicar",
-    "original": "Entanglement for communication",
+    "name": "Entanglement for communication",
     "color": "#a3365f"
   }
 };
@@ -74,7 +71,7 @@ window.App.VIDEOS = [
   {
     "youtubeId": "eQURHg6nYik",
     "title": "¿Cómo funciona la comunicación cuántica? | Ángel Ballesteros",
-    "shortTitle": "Comunicación cuántica",
+    "shortTitle": "Quantum communication",
     "language": "ES",
     "duration": 3210,
     "errors": [
@@ -171,13 +168,14 @@ window.App.VIDEOS = [
   {
     "youtubeId": "jqYM7KzThzc",
     "title": "La mecánica cuántica | WestCOL × Santaolalla",
-    "shortTitle": "WestCOL y Santaolalla",
+    "shortTitle": "WestCOL & Santaolalla",
     "language": "ES",
     "duration": 853,
     "errors": [
       {
         "number": 1,
         "category": "T1",
+        "severity": "core",
         "title": "20 qubits are like millions of normal bits",
         "intervals": [
           {
@@ -189,7 +187,7 @@ window.App.VIDEOS = [
         "claimTranslation": "Roughly: 20 qubits are like billions of normal bits… 20 qubits is like 20 million normal bits",
         "explanation": "This one is the easiest to see is wrong, because the video itself can’t decide between “billions” and “20 million”. I think the idea comes from the fact that a state of 20 qubits is written with $2^{20} \\approx 10^6$ amplitudes. That part is true, but having a million numbers in the description doesn’t mean you can store a million things and read them back later. That is what “being worth” some number of bits should mean.\n\nTo check it, I tried to store a message in qubits and read it back. Say the message is one of $N$ possibilities, all equally likely. I encode message $x$ as a state $\\rho_x$ of $n$ qubits, so the dimension is $d = 2^n$. To read it, I can use any measurement $\\{E_x\\}$, where outcome $x$ means “I think the message was $x$”. The only conditions are $E_x \\ge 0$ and $\\sum_x E_x = I$. Using $\\rho_x \\le I$: $$\\sum_x P(\\text{guess right} \\mid x) = \\sum_x \\operatorname{Tr}(E_x \\rho_x) \\le \\sum_x \\operatorname{Tr}(E_x) = \\operatorname{Tr}(I) = d.$$ Dividing by $N$, the average chance of getting the message right is at most $d/N = 2^n/N$.\n\nNow take the claim seriously: 20 qubits storing 20 million bits. Then $N = 2^{20\\,000\\,000}$ and $n = 20$, so the chance of reading the message back is at most $2^{20 - 20\\,000\\,000}$, which is basically zero. More generally, storing $k$ bits and getting them back at least half the time needs $2^{n-k} \\ge \\tfrac12$, i.e. $n \\ge k - 1$. So it’s about one qubit per bit, no magic. The general version of this is the Holevo bound: $n$ qubits can give you at most $n$ bits of information ($2n$ if you share entanglement beforehand).\n\nSo 20 qubits are worth 20 bits as a memory, not millions.",
         "correctPart": "“To describe the state of 20 qubits you need about a million ($2^{20}$) numbers, but you can’t read those numbers out. If you measure, you get at most 20 bits of information, so as a memory 20 qubits are worth 20 normal bits.”",
-        "correctPartLabel": "Cómo lo diríamos",
+        "correctPartLabel": "How I would say it instead",
         "checkedIn": "Holevo bound, de Wolf’s *Quantum Computing* lecture notes (§15.2) and Preskill’s notes, ch. 10.",
         "sources": [
           "R. de Wolf, Quantum Computing: Lecture Notes. arXiv:1907.09415",
@@ -199,6 +197,7 @@ window.App.VIDEOS = [
       {
         "number": 2,
         "category": "T2",
+        "severity": "core",
         "title": "Two situations at once, so two operations at once",
         "intervals": [
           {
@@ -210,7 +209,7 @@ window.App.VIDEOS = [
         "claimTranslation": "Roughly: a qubit can be in two situations at once, so you can do two operations at once",
         "explanation": "Half of this is right. A qubit can be in a superposition $\\alpha\\lvert 0\\rangle + \\beta\\lvert 1\\rangle$, and a gate really does act on both parts. The problem is the jump to “you get two operations done”, because at the end you have to measure, and a measurement gives you one answer.\n\nHere is the simplest example I could think of. Take a function $f\\colon \\{0,1\\} \\to \\{0,1\\}$ and the gate $U_f\\lvert x\\rangle\\lvert y\\rangle = \\lvert x\\rangle\\lvert y \\oplus f(x)\\rangle$. If the input is a superposition, linearity gives $$U_f\\left(\\frac{\\lvert 0\\rangle + \\lvert 1\\rangle}{\\sqrt2} \\otimes \\lvert 0\\rangle\\right) = \\frac{\\lvert 0, f(0)\\rangle + \\lvert 1, f(1)\\rangle}{\\sqrt2}.$$ So in some sense both $f(0)$ and $f(1)$ were “computed”. But measuring gives $(0, f(0))$ or $(1, f(1))$, each with probability $\\tfrac12$. That’s exactly what I’d get classically by flipping a coin to pick $x$ and computing $f(x)$ once. I never get both values.\n\nWhere superposition does help is when you don’t measure right away and let the two parts interfere. This is Deutsch’s algorithm. If the second qubit starts in $(\\lvert 0\\rangle - \\lvert 1\\rangle)/\\sqrt2$ instead of $\\lvert 0\\rangle$, the first qubit ends up as $$\\frac{(-1)^{f(0)}\\lvert 0\\rangle + (-1)^{f(1)}\\lvert 1\\rangle}{\\sqrt2},$$ and after a Hadamard it is $\\pm\\lvert f(0) \\oplus f(1)\\rangle$. Measuring then tells you for sure whether $f(0) = f(1)$, using only one query, where classically you need two. But notice what you get: one bit about $f$, not the two values. The gain comes from the interference, not from “doing two operations”.",
         "correctPart": "“A qubit can be in a superposition of 0 and 1, and an operation acts on both parts at the same time, but when you measure you only get one result. Quantum computers don’t get two answers for the price of one; they use interference between the parts so that, for some problems, they find the answer in fewer steps.”",
-        "correctPartLabel": "Cómo lo diríamos",
+        "correctPartLabel": "How I would say it instead",
         "checkedIn": "quantum parallelism and Deutsch’s algorithm, de Wolf’s lecture notes (§2.3) and Preskill’s notes, ch. 6 (§6.1).",
         "sources": [
           "R. de Wolf, Quantum Computing: Lecture Notes. arXiv:1907.09415",
@@ -220,6 +219,7 @@ window.App.VIDEOS = [
       {
         "number": 3,
         "category": "T4",
+        "severity": "core",
         "title": "You touch one and the other one notices it, that’s what makes teleportation possible",
         "intervals": [
           {
@@ -231,7 +231,7 @@ window.App.VIDEOS = [
         "claimTranslation": "Roughly: you send one particle to the end of the universe, you do something to this one and the other immediately notices it, it gets altered… that is what makes teleportation possible",
         "explanation": "The part about the particles staying entangled after you separate them is fine. The wrong part is that the far particle “notices” or “feels” what you do to the near one. If that were true, you could use it to send messages faster than light, and quantum mechanics doesn’t allow that.\n\nTo show it, call the two people Alice (near particle) and Bob (far particle). Everything Bob can measure on his own particle depends only on his reduced state $\\rho_B = \\operatorname{Tr}_A \\rho_{AB}$, since the probability of any outcome $M$ is $\\operatorname{Tr}(M\\rho_B)$. So I just need to check that $\\rho_B$ doesn’t change when Alice does something:\n\n- If Alice applies a unitary $U$ to her particle, then $\\operatorname{Tr}_A[(U\\otimes I)\\rho_{AB}(U^\\dagger\\otimes I)] = \\operatorname{Tr}_A[(U^\\dagger U\\otimes I)\\rho_{AB}] = \\rho_B$. This works because the partial trace over A lets you move $U$ around, as in the cyclic property.\n- If Alice measures with projectors $P_k$ and doesn’t tell Bob the result, then $\\sum_k \\operatorname{Tr}_A[(P_k\\otimes I)\\rho_{AB}(P_k\\otimes I)] = \\operatorname{Tr}_A[(\\sum_k P_k\\otimes I)\\rho_{AB}] = \\rho_B$, because $\\sum_k P_k = I$.\n\nSo Bob sees exactly the same statistics whatever Alice did, and his particle doesn’t “notice” anything. For example, if they share a singlet, Bob’s particle is $I/2$ (completely random) before and after.\n\nTeleportation shows the same thing. Alice measures her two qubits (the one she wants to send and her half of the pair) and gets one of 4 results, each with probability $\\tfrac14$. Depending on the result $ab$, Bob’s qubit is $X^b Z^a\\lvert\\psi\\rangle$. But Bob doesn’t know $ab$ yet, so from his side the state is the average $$\\tfrac14\\left(\\psi + X\\psi X + Z\\psi Z + Y\\psi Y\\right) = I/2,$$ which has nothing to do with $\\psi$. He only gets $\\lvert\\psi\\rangle$ after Alice sends him the two bits by a normal channel, at most at the speed of light, and her original gets destroyed by her measurement. So entanglement is needed for teleportation, but it doesn’t work by the other particle instantly “feeling” anything.",
         "correctPart": "“Two particles that have interacted can stay entangled even if you send one very far away. But doing something to one of them doesn’t change anything you can see in the other one; the connection only shows up as correlations when you compare results later. Teleportation uses this entanglement plus two normal bits of information sent at most at the speed of light, and it destroys the original.”",
-        "correctPartLabel": "Cómo lo diríamos",
+        "correctPartLabel": "How I would say it instead",
         "checkedIn": "no-signalling, de Wolf’s lecture notes (§17.1 and Exercise 18.7). Teleportation, de Wolf §1.5 and Wilde’s *Quantum Information Theory* (§6.2.4).",
         "sources": [
           "R. de Wolf, Quantum Computing: Lecture Notes. arXiv:1907.09415",

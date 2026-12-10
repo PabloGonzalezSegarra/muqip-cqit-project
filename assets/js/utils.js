@@ -10,19 +10,19 @@
 
   /** Visible label of each severity level. */
   const SEVERITY_LABELS = Object.freeze({
-    core: "Error grave",
-    inac: "Imprecisión",
-    minor: "Menor",
+    core: "Major error",
+    inac: "Inaccuracy",
+    minor: "Minor error",
   });
 
   /** Language codes used in the data, as shown to the reader. */
-  const LANGUAGE_NAMES = Object.freeze({ ES: "En español", EN: "En inglés" });
+  const LANGUAGE_NAMES = Object.freeze({ ES: "In Spanish", EN: "In English" });
 
   /** Short labels for tight spaces (error index). */
-  const SEVERITY_SHORT = Object.freeze({ core: "Grave", inac: "Imprecisión", minor: "Menor" });
+  const SEVERITY_SHORT = Object.freeze({ core: "Major", inac: "Inaccuracy", minor: "Minor" });
 
-  /** Plural phrases for counts ("2 errores graves"). */
-  const SEVERITY_PLURAL = Object.freeze({ core: ["error grave", "errores graves"], inac: ["imprecisión", "imprecisiones"], minor: ["error menor", "errores menores"] });
+  /** Singular and plural phrases for counts ("2 major errors"). */
+  const SEVERITY_PLURAL = Object.freeze({ core: ["major error", "major errors"], inac: ["inaccuracy", "inaccuracies"], minor: ["minor error", "minor errors"] });
 
   const HTML_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
@@ -107,7 +107,7 @@
     return counts;
   }
 
-  /** "3 errores graves, 1 imprecisión" for the severities present, or "". */
+  /** "3 major errors, 1 inaccuracy" for the severities present, or "". */
   function severitySummary(errors) {
     const counts = countBySeverity(errors);
     return Object.keys(counts).filter((k) => counts[k])
